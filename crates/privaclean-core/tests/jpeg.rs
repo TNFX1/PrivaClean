@@ -84,3 +84,11 @@ fn truncated_is_error() {
     assert!(matches!(jpeg::clean(&dirty()[..20]), Err(Error::Malformed(_))));
     assert!(matches!(jpeg::scan(&dirty()[..20]), Err(Error::Malformed(_))));
 }
+
+#[test]
+fn adobe_app14_kept() {
+    let adobe = b"Adobe\0\x64\0\0\0\0\x02".to_vec();
+    let d = jpeg_with(&[(0xEE, adobe.clone()), (0xE1, app1(&phone_exif()))]);
+    assert!(contains(&jpeg::clean(&d).unwrap(), &adobe));
+    assert!(!jpeg::scan(&d).unwrap().fields.iter().any(|f| f.key == "app14"));
+}

@@ -12,7 +12,9 @@ const MPF: &[u8] = b"MPF\0";
 const APP1: u8 = 0xE1;
 const APP2: u8 = 0xE2;
 const APP13: u8 = 0xED;
+const APP14: u8 = 0xEE;
 const COM: u8 = 0xFE;
+const ADOBE: &[u8] = b"Adobe";
 
 fn parse(bytes: &[u8]) -> Result<Jpeg> {
     let end = image_end(bytes).ok_or_else(|| Error::Malformed("JPEG: no end of image".into()))?;
@@ -92,8 +94,9 @@ pub fn clean(bytes: &[u8]) -> Result<Vec<u8>> {
         .and_then(|s| orientation(&s.contents()[EXIF.len()..]))
         .filter(|&o| o != 1);
     j.segments_mut().retain(|s| match s.marker() {
-        APP1 | APP13 | COM | 0xE3..=0xEC | 0xEE | 0xEF => false,
+        APP1 | APP13 | COM | 0xE3..=0xEC | 0xEF => false,
         APP2 => !s.contents().starts_with(MPF),
+        APP14 => s.contents().starts_with(ADOBE), // colour-transform flag, not personal
         _ => true,
     });
     if let Some(o) = orient {
