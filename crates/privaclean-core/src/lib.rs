@@ -5,6 +5,7 @@ pub mod exif;
 pub mod geo;
 pub mod jpeg;
 mod model;
+pub mod png;
 mod xmp;
 
 pub use detect::detect;

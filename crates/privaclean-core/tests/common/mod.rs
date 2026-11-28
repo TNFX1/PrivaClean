@@ -152,3 +152,32 @@ pub fn decode_rgb(bytes: &[u8]) -> Vec<u8> {
 pub fn contains(hay: &[u8], needle: &[u8]) -> bool {
     hay.windows(needle.len()).any(|w| w == needle)
 }
+
+pub fn png_chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
+    let mut v = (data.len() as u32).to_be_bytes().to_vec();
+    v.extend_from_slice(kind);
+    v.extend_from_slice(data);
+    let mut h = crc32fast::Hasher::new();
+    h.update(kind);
+    h.update(data);
+    v.extend_from_slice(&h.finalize().to_be_bytes());
+    v
+}
+
+pub fn plain_png() -> Vec<u8> {
+    let mut out = Vec::new();
+    rgb_image().write_with_encoder(image::codecs::png::PngEncoder::new(&mut out)).unwrap();
+    out
+}
+
+/// `plain_png()` with extra raw chunks (from `png_chunk`) inserted right after IHDR.
+pub fn png_with(chunks: &[Vec<u8>]) -> Vec<u8> {
+    let base = plain_png();
+    let ihdr_end = 8 + 8 + 13 + 4;
+    let mut out = base[..ihdr_end].to_vec();
+    for c in chunks {
+        out.extend_from_slice(c);
+    }
+    out.extend_from_slice(&base[ihdr_end..]);
+    out
+}
