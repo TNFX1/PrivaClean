@@ -94,3 +94,16 @@ fn default_dest_names() {
     assert_eq!(default_dest(Path::new("a/rapor")), PathBuf::from("a/rapor.clean"));
     assert_eq!(default_dest(Path::new("x.tar.pdf")), PathBuf::from("x.tar.clean.pdf"));
 }
+
+/// Review finding: cleaning in place must not widen a private file's permissions.
+#[cfg(unix)]
+#[test]
+fn overwrite_keeps_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("a.jpg");
+    std::fs::write(&src, dirty_jpeg()).unwrap();
+    std::fs::set_permissions(&src, std::fs::Permissions::from_mode(0o600)).unwrap();
+    clean(&src, &src, true).unwrap();
+    assert_eq!(std::fs::metadata(&src).unwrap().permissions().mode() & 0o777, 0o600);
+}

@@ -42,6 +42,10 @@ impl AtomicFile {
     pub fn commit(mut self, dest: &Path, overwrite: bool) -> Result<()> {
         drop(self.file.take());
         if overwrite {
+            // replacing a file must not widen who can read it
+            if let Ok(m) = std::fs::metadata(dest) {
+                std::fs::set_permissions(&self.tmp, m.permissions())?;
+            }
             std::fs::rename(&self.tmp, dest)?;
         } else {
             rename_no_clobber(&self.tmp, dest)?;

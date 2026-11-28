@@ -119,6 +119,12 @@ fn coord(exif: &exif::Exif, tag: Tag, ref_tag: Tag, negative: u8) -> Option<f64>
     Some(if neg { -v } else { v })
 }
 
+/// Like `exif_fields`, but a blob too broken to read is still reported (as Other/exif), so the
+/// file can be cleaned anyway: the cleaners remove the whole blob without parsing it.
+pub fn exif_fields_lenient(tiff: &[u8]) -> Vec<Field> {
+    exif_fields(tiff).unwrap_or_else(|_| vec![Field::new(Category::Other, "exif", "present")])
+}
+
 pub fn orientation(tiff: &[u8]) -> Option<u16> {
     let exif = Reader::new().read_raw(tiff.to_vec()).ok()?;
     exif.get_field(Tag::Orientation, In::PRIMARY)?.value.get_uint(0).map(|n| n as u16)

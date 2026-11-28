@@ -61,3 +61,20 @@ fn bad_crc_is_error() {
     assert!(matches!(png::scan(&d), Err(Error::Malformed(_))));
     assert!(matches!(png::clean(&d), Err(Error::Malformed(_))));
 }
+
+#[test]
+fn broken_exif_still_cleaned() {
+    let d = png_with(&[png_chunk(b"eXIf", &broken_exif())]);
+    assert!(png::scan(&d).unwrap().fields.iter().any(|f| f.key == "exif"));
+    assert_eq!(png::scan(&png::clean(&d).unwrap()).unwrap().fields, vec![]);
+}
+
+/// Review finding: C2PA Content Credentials (`caBX`) carry creator and edit history.
+#[test]
+fn c2pa_removed() {
+    let d = png_with(&[png_chunk(b"caBX", b"c2pa-manifest-Efe")]);
+    assert!(png::scan(&d).unwrap().fields.iter().any(|f| f.key == "c2pa"));
+    let c = png::clean(&d).unwrap();
+    assert_eq!(png::scan(&c).unwrap().fields, vec![]);
+    assert!(!contains(&c, b"c2pa-manifest"));
+}

@@ -133,3 +133,35 @@ fn non_ascii_date_does_not_panic() {
     let d = docx_with(&[("docProps/core.xml", core.into())]);
     assert!(office::scan(&d, Format::Docx).unwrap().fields.iter().any(|f| f.key == "created"));
 }
+
+const PPTX_TYPE: &str = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
+
+/// Review finding: pptx comments live in ppt/comments/comment1.xml, authors in commentAuthors.xml.
+#[test]
+fn pptx_comments_warn() {
+    let d = office_zip(
+        PPTX_TYPE,
+        &[
+            ("ppt/presentation.xml", b"<p:presentation/>".to_vec()),
+            ("ppt/comments/comment1.xml", b"<p:cmLst/>".to_vec()),
+            ("ppt/commentAuthors.xml", br#"<p:cmAuthorLst><p:cmAuthor name="Efe"/></p:cmAuthorLst>"#.to_vec()),
+        ],
+    );
+    assert!(office::scan(&d, Format::Pptx).unwrap().warnings.contains(&Warning::OfficeComments));
+}
+
+/// Review finding: Excel writes the save folder (with the Windows user name) into workbook.xml.
+#[test]
+fn xlsx_abs_path_removed() {
+    let wb = r#"<workbook xmlns:mc="m" xmlns:x15ac="x"><mc:AlternateContent><mc:Choice Requires="x15"><x15ac:absPath url="C:\Users\efe\Belgeler\" xmlns:x15ac="x"/></mc:Choice></mc:AlternateContent><sheets><sheet name="a" sheetId="1"/></sheets></workbook>"#;
+    let d = office_zip(XLSX_TYPE, &[("xl/workbook.xml", wb.into())]);
+    let f = office::scan(&d, Format::Xlsx).unwrap().fields;
+    assert!(
+        f.iter().any(|x| x.category == Category::People && x.key == "file_path" && x.value.contains(r"C:\Users\efe")),
+        "{f:?}"
+    );
+    let c = office::clean(&d, Format::Xlsx).unwrap();
+    assert_eq!(office::scan(&c, Format::Xlsx).unwrap().fields, vec![]);
+    let wb2 = String::from_utf8(zip_entry(&c, "xl/workbook.xml").unwrap()).unwrap();
+    assert!(!wb2.contains("Users") && wb2.contains(r#"<sheet name="a""#), "{wb2}");
+}

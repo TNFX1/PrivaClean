@@ -298,3 +298,12 @@ pub fn zip_entry(zip_bytes: &[u8], name: &str) -> Option<Vec<u8>> {
     f.read_to_end(&mut v).ok()?;
     Some(v)
 }
+
+/// EXIF whose IFD0 claims more entries than the blob holds: kamadak-exif refuses it.
+pub fn broken_exif() -> Vec<u8> {
+    let mut b = phone_exif();
+    b[8] = 0x00;
+    b[9] = 0x40; // 64 entries in IFD0
+    b.truncate(60);
+    b
+}

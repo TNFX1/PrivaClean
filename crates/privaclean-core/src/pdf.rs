@@ -4,6 +4,9 @@
 use crate::model::{Category, Error, Field, Result, Scan, Warning};
 use lopdf::{Dictionary, Document, Object};
 
+/// Enough for any real XMP packet; larger (or undecodable) streams are just reported as present.
+const XMP_LIMIT: usize = 1 << 20;
+
 fn load(bytes: &[u8]) -> Result<Document> {
     let doc = match Document::load_mem(bytes) {
         Ok(d) => d,
@@ -79,10 +82,10 @@ pub fn scan(bytes: &[u8]) -> Result<Scan> {
         }
         if dict.get(b"Type").and_then(Object::as_name).is_ok_and(|n| n == b"Metadata") {
             let xml = match obj {
-                Object::Stream(st) => {
-                    String::from_utf8_lossy(&st.decompressed_content().unwrap_or_else(|_| st.content.clone()))
-                        .into_owned()
-                }
+                Object::Stream(st) => st
+                    .decompressed_content_with_limit(XMP_LIMIT)
+                    .map(|x| String::from_utf8_lossy(&x).into_owned())
+                    .unwrap_or_default(),
                 _ => String::new(),
             };
             s.fields.push(Field::new(Category::Other, "xmp", crate::xmp::summary(&xml)));

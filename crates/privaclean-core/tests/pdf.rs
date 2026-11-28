@@ -193,3 +193,22 @@ fn metadata_dictionary_removed() {
     assert!(!pdf::scan(&d).unwrap().fields.is_empty());
     assert_eq!(pdf::scan(&pdf::clean(&d).unwrap()).unwrap().fields, vec![]);
 }
+
+/// Review finding: a compressed XMP stream must not be inflated without a limit.
+#[test]
+fn xmp_flate_bomb_bounded() {
+    use std::io::Write;
+    let mut e = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::best());
+    e.write_all(&vec![b'A'; 64 << 20]).unwrap(); // 64 MiB of nothing, ~64 KiB compressed
+    let mut doc = Document::load_mem(&build(dictionary! {}, false, false)).unwrap();
+    let m = doc.add_object(Stream::new(
+        dictionary! { "Type" => "Metadata", "Subtype" => "XML", "Filter" => "FlateDecode" },
+        e.finish().unwrap(),
+    ));
+    let root = doc.trailer.get(b"Root").unwrap().as_reference().unwrap();
+    doc.get_dictionary_mut(root).unwrap().set("Metadata", m);
+    let mut d = Vec::new();
+    doc.save_to(&mut d).unwrap();
+    let f = pdf::scan(&d).unwrap().fields;
+    assert!(f.iter().any(|x| x.key == "xmp" && x.value == "present"), "{f:?}");
+}

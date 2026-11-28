@@ -1,12 +1,13 @@
 //! PNG: drop text, EXIF and time chunks; keep colour and physical-size chunks.
 
-use crate::exif::exif_fields;
+use crate::exif::exif_fields_lenient;
 use crate::model::{Category, Error, Field, Result, Scan};
 use img_parts::png::Png;
 use img_parts::Bytes;
 use std::io::Read;
 
-const DROP: [&[u8; 4]; 5] = [b"eXIf", b"tEXt", b"iTXt", b"zTXt", b"tIME"];
+// caBX: C2PA Content Credentials (creator, edit history)
+const DROP: [&[u8; 4]; 6] = [b"eXIf", b"tEXt", b"iTXt", b"zTXt", b"tIME", b"caBX"];
 const TEXT_LIMIT: u64 = 1 << 20;
 
 fn parse(bytes: &[u8]) -> Result<Png> {
@@ -43,7 +44,8 @@ pub fn scan(bytes: &[u8]) -> Result<Scan> {
         let keyword = String::from_utf8_lossy(parts.next().unwrap_or_default()).to_string();
         let rest = parts.next().unwrap_or_default();
         match &c.kind() {
-            b"eXIf" => s.fields.extend(exif_fields(d)?),
+            b"eXIf" => s.fields.extend(exif_fields_lenient(d)),
+            b"caBX" => s.fields.push(Field::new(Category::Other, "c2pa", "present")),
             b"tEXt" => s.fields.push(text_field(&keyword, String::from_utf8_lossy(rest).into())),
             // zTXt: method byte, then zlib data
             b"zTXt" => s.fields.push(text_field(&keyword, inflate(rest.get(1..).unwrap_or_default()))),

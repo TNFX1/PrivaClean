@@ -1,6 +1,6 @@
 //! JPEG: drop metadata segments without touching the compressed image data.
 
-use crate::exif::{exif_fields, minimal_exif, orientation};
+use crate::exif::{exif_fields_lenient, minimal_exif, orientation};
 use crate::model::{Category, Error, Field, Result, Scan};
 use img_parts::jpeg::{Jpeg, JpegSegment};
 use img_parts::Bytes;
@@ -63,7 +63,7 @@ pub fn scan(bytes: &[u8]) -> Result<Scan> {
     for seg in j.segments() {
         let c = seg.contents();
         match seg.marker() {
-            APP1 if c.starts_with(EXIF) => s.fields.extend(exif_fields(&c[EXIF.len()..])?),
+            APP1 if c.starts_with(EXIF) => s.fields.extend(exif_fields_lenient(&c[EXIF.len()..])),
             APP1 if c.starts_with(XMP) => s.fields.push(Field::new(
                 Category::People,
                 "xmp",

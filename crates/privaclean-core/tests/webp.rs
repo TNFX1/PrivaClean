@@ -30,3 +30,22 @@ fn nothing_to_remove() {
     assert_eq!(webp::scan(&p).unwrap().fields, vec![]);
     assert_eq!(decode_rgb(&webp::clean(&p).unwrap()), decode_rgb(&p));
 }
+
+#[test]
+fn broken_exif_still_cleaned() {
+    let d = webp_extended(Some(&broken_exif()), None, None);
+    assert!(webp::scan(&d).unwrap().fields.iter().any(|f| f.key == "exif"));
+    assert_eq!(webp::scan(&webp::clean(&d).unwrap()).unwrap().fields, vec![]);
+}
+
+#[test]
+fn c2pa_removed() {
+    let mut d = webp_extended(None, None, None);
+    d.extend_from_slice(b"C2PA\x10\0\0\0c2pa-manifestEfe");
+    let riff = (d.len() - 8) as u32;
+    d[4..8].copy_from_slice(&riff.to_le_bytes());
+    assert!(webp::scan(&d).unwrap().fields.iter().any(|f| f.key == "c2pa"));
+    let c = webp::clean(&d).unwrap();
+    assert!(!contains(&c, b"c2pa-manifest"));
+    assert_eq!(decode_rgb(&c), decode_rgb(&d));
+}

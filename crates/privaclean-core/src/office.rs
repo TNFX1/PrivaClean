@@ -16,6 +16,7 @@ const MAX_RATIO: u64 = 200;
 const CORE: &str = "docProps/core.xml";
 const APP: &str = "docProps/app.xml";
 const CUSTOM: &str = "docProps/custom.xml";
+const WORKBOOK: &str = "xl/workbook.xml";
 
 /// core.xml local names → (category, key). All of them are removed by `clean`.
 const CORE_FIELDS: &[(&str, Category, &str)] = &[
@@ -134,6 +135,24 @@ fn xml_without(xml: &[u8], names: &[&str], attr: &str, values: &[&str]) -> Resul
     Ok(w.into_inner())
 }
 
+/// The `attr` value of every element whose local name is `name`.
+fn xml_attr_fields(xml: &[u8], name: &str, attr: &str, cat: Category, key: &str, out: &mut Vec<Field>) {
+    let mut r = Reader::from_reader(xml);
+    let mut buf = Vec::new();
+    loop {
+        match r.read_event_into(&mut buf) {
+            Ok(Event::Start(e)) | Ok(Event::Empty(e)) if e.local_name().as_ref() == name => {
+                for a in e.attributes().flatten().filter(|a| a.key.as_ref() == attr) {
+                    out.push(Field::new(cat, key, a.value.as_ref().to_string()));
+                }
+            }
+            Ok(Event::Eof) | Err(_) => break,
+            _ => {}
+        }
+        buf.clear();
+    }
+}
+
 fn is_media_image(name: &str) -> bool {
     name.contains("/media/")
 }
@@ -167,6 +186,7 @@ pub fn scan(bytes: &[u8], _format: Format) -> Result<Scan> {
         match n {
             CORE => xml_fields(&e.data, CORE_FIELDS, &mut s.fields),
             APP => xml_fields(&e.data, APP_FIELDS, &mut s.fields),
+            WORKBOOK => xml_attr_fields(&e.data, "absPath", "url", Category::People, "file_path", &mut s.fields),
             CUSTOM => {
                 let count = e.data.windows(9).filter(|w| w == b"<property").count();
                 s.fields.push(Field::new(Category::Other, "custom_properties", count.to_string()));
@@ -183,8 +203,15 @@ pub fn scan(bytes: &[u8], _format: Format) -> Result<Scan> {
             _ => {}
         }
         let contains = |needle: &[u8]| e.data.windows(needle.len()).any(|w| w == needle);
-        if n.ends_with(".xml") && basename(n).starts_with("comments") && !s.warnings.contains(&Warning::OfficeComments)
-        {
+        // word/comments.xml, xl/comments1.xml, ppt/comments/comment1.xml, threaded comments, and the
+        // parts that list comment authors (word/people.xml, ppt/commentAuthors.xml, ppt/authors.xml)
+        let comment_part = n.ends_with(".xml")
+            && (basename(n).starts_with("comment")
+                || n.contains("/comments/")
+                || n.contains("threadedComments")
+                || basename(n).ends_with("uthors.xml")
+                || n == "word/people.xml");
+        if comment_part && !s.warnings.contains(&Warning::OfficeComments) {
             s.warnings.push(Warning::OfficeComments);
         }
         if n == "word/document.xml" && (contains(b"<w:ins ") || contains(b"<w:del ")) {
@@ -210,6 +237,8 @@ pub fn clean(bytes: &[u8], _format: Format) -> Result<Vec<u8>> {
             CUSTOM => continue,
             CORE => Some(xml_without(&e.data, &core_names, "", &[])?),
             APP => Some(xml_without(&e.data, &app_names, "", &[])?),
+            // Excel's save folder (holds the Windows user name); carries no content
+            WORKBOOK => Some(xml_without(&e.data, &["absPath"], "", &[])?),
             "[Content_Types].xml" => Some(xml_without(&e.data, &[], "PartName", &custom_refs)?),
             _ if n.ends_with(".rels") => Some(xml_without(&e.data, &[], "Target", &custom_refs)?),
             _ if is_media_image(n) => image_clean(&e.data),

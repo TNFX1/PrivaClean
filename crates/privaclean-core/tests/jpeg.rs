@@ -92,3 +92,12 @@ fn adobe_app14_kept() {
     assert!(contains(&jpeg::clean(&d).unwrap(), &adobe));
     assert!(!jpeg::scan(&d).unwrap().fields.iter().any(|f| f.key == "app14"));
 }
+
+/// Review finding: broken EXIF must not block cleaning.
+#[test]
+fn broken_exif_still_cleaned() {
+    let d = jpeg_with(&[(0xE1, app1(&broken_exif()))]);
+    assert!(jpeg::scan(&d).unwrap().fields.iter().any(|f| f.key == "exif"));
+    let c = jpeg::clean(&d).unwrap();
+    assert_eq!(jpeg::scan(&c).unwrap().fields, vec![]);
+}
