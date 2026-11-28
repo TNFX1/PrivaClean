@@ -65,7 +65,8 @@
           "/usr/share/metainfo/com.privaclean.app.metainfo.xml": "../packaging/linux/com.privaclean.app.metainfo.xml",
           "/usr/share/kio/servicemenus/privaclean-clean.desktop": "../packaging/linux/privaclean-clean.desktop",
           "/usr/share/nautilus-python/extensions/privaclean.py": "../packaging/linux/nautilus/privaclean.py"
-        }
+        },
+        "desktopTemplate": "../packaging/linux/privaclean.desktop.hbs"
       },
       "rpm": {
         "files": {
@@ -73,7 +74,8 @@
           "/usr/share/metainfo/com.privaclean.app.metainfo.xml": "../packaging/linux/com.privaclean.app.metainfo.xml",
           "/usr/share/kio/servicemenus/privaclean-clean.desktop": "../packaging/linux/privaclean-clean.desktop",
           "/usr/share/nautilus-python/extensions/privaclean.py": "../packaging/linux/nautilus/privaclean.py"
-        }
+        },
+        "desktopTemplate": "../packaging/linux/privaclean.desktop.hbs"
       }
     },
     "windows": {
