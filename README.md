@@ -1,0 +1,117 @@
+<p align="center"><img src="src-tauri/icons/128x128.png" width="96" alt=""></p>
+
+# PrivaClean
+
+See what your photos and documents say about you, and remove it before you share them.
+
+A phone photo can carry the exact place it was taken, the phone's model and serial number, and the
+minute it was shot. A Word file or PDF can carry the author's name, the company, and how long it was
+edited. PrivaClean shows that in plain words and removes it. Everything happens on your computer:
+no account, no upload, no network use.
+
+Part of the PrivaApps family with [PrivaBlock](https://github.com/TNFX1/PrivaBlock) and
+[PrivaVault](https://github.com/TNFX1/PrivaVault).
+
+| Check | After cleaning (dark theme) |
+| --- | --- |
+| ![Check files, light theme](docs/screenshots/check-light-1.0.0.png) | ![A cleaned photo, dark theme](docs/screenshots/cleaned-dark-1.0.0.png) |
+
+## What it does
+
+1. Drop files or a folder on the window, or right-click them in GNOME Files, Dolphin or Explorer
+   and pick **Remove hidden info**.
+2. Each file is checked. The findings are drawn as stations on a line, one colour per kind:
+   where, device, when, who, apps, other.
+3. Press **Clean**. By default you get a copy next to the original (`photo.clean.jpg`); you can
+   also save into a folder, or replace the originals after a confirmation.
+4. Every cleaned file is checked again. "Nothing left" is only shown when that second check is
+   empty; anything that stayed is named.
+
+Images are never re-encoded, so a cleaned photo looks exactly the same.
+
+## What gets removed
+
+| Format | Removed | Kept on purpose |
+| --- | --- | --- |
+| JPEG | EXIF (location, camera, serial numbers, times), XMP, IPTC, comments, maker notes, thumbnails | colour profile, orientation |
+| PNG | `eXIf`, `tEXt`, `iTXt`, `zTXt`, `tIME` | colour and size chunks |
+| WebP | EXIF, XMP | colour profile |
+| PDF | author, creator, producer, title, subject, keywords, dates, XMP, older saved revisions | page content |
+| Word, Excel, PowerPoint | author, last editor, dates, revision, company, manager, template, editing time, custom properties; camera data in embedded pictures | the document itself |
+
+**Shown, but not changed yet:** comments and tracked changes in Office files (with their authors'
+names), hidden sheets, and pictures inside PDFs. PrivaClean warns about them on that file.
+
+**Not supported yet:** videos and HEIC photos (planned for 1.1). Password-protected files are
+reported as locked and left alone. Files over 512 MB are skipped.
+
+## Install
+
+Download from [Releases](https://github.com/TNFX1/PrivaClean/releases):
+
+- **Debian, Ubuntu, Mint:** `.deb` — `sudo apt install ./PrivaClean_*_amd64.deb`
+- **Fedora, openSUSE:** `.rpm`
+- **Arch, CachyOS, Manjaro:** `.pkg.tar.zst` — `sudo pacman -U ./privaclean-*.pkg.tar.zst`
+- **Any Linux:** `.AppImage`
+- **Windows:** `PrivaClean_*_x64-setup.exe`, or the portable `.exe`
+
+The GNOME Files menu needs `nautilus-python` (`python-nautilus` on Arch).
+
+### Command line (Linux)
+
+```
+privaclean scan <files...>                show hidden data
+privaclean clean [--in-place] <files...>  write name.clean.ext copies (or replace the files)
+```
+
+Exit status: 0 all clean, 1 some files failed or kept data, 2 usage.
+
+## Build from source
+
+Needs Rust 1.90+ and, on Linux, WebKitGTK 4.1 (`libwebkit2gtk-4.1-dev` / `webkit2gtk-4.1`).
+
+```
+cargo install tauri-cli --version "=2.12.4" --locked
+cd src-tauri && cargo tauri build
+```
+
+### Tests
+
+```
+cargo test --workspace                           # core: every format, robustness, CLI, settings
+node --test tests/ui/ui.test.js                  # UI strings, labels, no innerHTML / inline styles
+python3 -m unittest tests/packaging/test_nautilus.py
+```
+
+The core is also fuzzed weekly (`fuzz/`, `.github/workflows/fuzz.yml`).
+
+## Project layout
+
+- `crates/privaclean-core` — reading and cleaning each format (`scan`, `clean`)
+- `src-tauri` — the app: commands, settings, CLI
+- `ui` — the window (static HTML/CSS/JS, strict CSP)
+- `packaging` — desktop entry, right-click menus, Arch package, Windows installer hooks
+
+## Credits
+
+Town names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0), see
+`crates/privaclean-core/data/NOTICE`. Font: [Archivo](https://github.com/Omnibus-Type/Archivo)
+(SIL OFL 1.1).
+
+## Türkçe
+
+PrivaClean, fotoğraf ve belgelerinin senin hakkında ne söylediğini sade bir dille gösterir ve
+paylaşmadan önce siler: fotoğrafın çekildiği yer, hangi telefonla ve ne zaman çekildiği, bir
+belgeyi kimin yazdığı, hangi şirkette hazırlandığı. Her şey bilgisayarında olur; hesap yok, yükleme
+yok, internet kullanılmaz.
+
+Dosyaları pencereye bırak ya da dosya yöneticisinde sağ tıklayıp **Gizli bilgileri temizle**'yi seç.
+Varsayılan olarak orijinalin yanına `foto.clean.jpg` gibi bir kopya yazılır. Temizlenen her dosya
+yeniden kontrol edilir; "hiçbir şey kalmadı" yalnızca bu kontrol boş çıkarsa gösterilir. Fotoğraflar
+yeniden sıkıştırılmaz, görüntü aynı kalır.
+
+Desteklenenler: JPEG, PNG, WebP, PDF, Word, Excel, PowerPoint. Video ve HEIC 1.1'de gelecek.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
