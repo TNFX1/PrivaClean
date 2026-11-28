@@ -5,6 +5,8 @@
 //! * File work runs on blocking threads; one clean batch at a time, cancellable between files.
 //! * No network access.
 
+#[cfg(unix)]
+pub mod cli;
 mod files;
 mod platform;
 mod settings;
