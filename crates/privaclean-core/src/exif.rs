@@ -87,6 +87,9 @@ pub fn exif_fields(tiff: &[u8]) -> Result<Vec<Field>> {
         coord(&exif, Tag::GPSLongitude, Tag::GPSLongitudeRef, b'W'),
     ) {
         push(Field::new(Category::Location, "gps", format!("{lat:.4}, {lon:.4}")));
+        if let Some(place) = crate::geo::nearest_place(lat, lon) {
+            push(Field::new(Category::Location, "place", place));
+        }
     }
     if let Some(f) = exif.get_field(Tag::GPSAltitude, In::PRIMARY) {
         push(Field::new(Category::Location, "gps_altitude", f.display_value().with_unit(&exif).to_string()));

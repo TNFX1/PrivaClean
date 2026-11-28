@@ -39,3 +39,9 @@ fn minimal_roundtrip() {
 fn garbage_is_error() {
     assert!(matches!(exif_fields(b"nope"), Err(Error::Malformed(_))));
 }
+
+#[test]
+fn gps_gets_nearest_place() {
+    let f = exif_fields(&common::phone_exif()).unwrap();
+    assert!(has(&f, Category::Location, "place", "Istanbul, TR"), "{f:?}");
+}

@@ -1,0 +1,3 @@
+places.tsv.gz is derived from the GeoNames "cities15000" dump (https://www.geonames.org/),
+licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Only the name, country code and rounded coordinates are kept.

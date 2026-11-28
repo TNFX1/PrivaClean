@@ -2,6 +2,7 @@
 
 mod detect;
 pub mod exif;
+pub mod geo;
 mod model;
 
 pub use detect::detect;
