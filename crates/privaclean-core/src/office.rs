@@ -90,10 +90,11 @@ fn xml_fields(xml: &[u8], table: &[(&str, Category, &str)], out: &mut Vec<Field>
                         .map(|s| s.trim().to_string())
                         .unwrap_or_else(|_| raw.trim().to_string());
                     if !v.is_empty() {
-                        let v = if cat == Category::Time && v.len() >= 16 && v.as_bytes()[10] == b'T' {
-                            format!("{} {}", &v[..10], &v[11..16])
-                        } else {
-                            v
+                        let v = match (cat, v.get(..10), v.get(11..16)) {
+                            (Category::Time, Some(date), Some(time)) if v.as_bytes()[10] == b'T' => {
+                                format!("{date} {time}")
+                            }
+                            _ => v,
                         };
                         out.push(Field::new(cat, key, v));
                     }

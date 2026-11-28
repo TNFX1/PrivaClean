@@ -142,3 +142,54 @@ fn encrypted_is_locked() {
 fn garbage_is_malformed() {
     assert!(matches!(pdf::scan(b"%PDF-1.7\nnot really"), Err(Error::Malformed(_))));
 }
+
+/// Writes the personal-info PDF used by tests/robustness.rs. Run with --ignored after changes.
+#[test]
+#[ignore = "writes files"]
+fn write_sample_fixture() {
+    std::fs::write(
+        concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/sample.pdf"),
+        build(personal_info(), true, true),
+    )
+    .unwrap();
+}
+
+#[test]
+fn non_ascii_date_does_not_panic() {
+    let d = build(
+        dictionary! { "CreationDate" => Object::String(b"D:20261112214\x88310".to_vec(), lopdf::StringFormat::Literal) },
+        false,
+        false,
+    );
+    let f = pdf::scan(&d).unwrap().fields;
+    assert!(f.iter().any(|x| x.key == "created"), "{f:?}");
+}
+
+#[test]
+fn xmp_under_other_key_removed() {
+    let mut doc = Document::load_mem(&build(dictionary! {}, false, false)).unwrap();
+    let m = doc.add_object(Stream::new(
+        dictionary! { "Type" => "Metadata", "Subtype" => "XML" },
+        common::xmp_packet("Efe Serdar")[29..].to_vec(),
+    ));
+    let root = doc.trailer.get(b"Root").unwrap().as_reference().unwrap();
+    doc.get_dictionary_mut(root).unwrap().set("Odd", m);
+    let mut d = Vec::new();
+    doc.save_to(&mut d).unwrap();
+    assert!(pdf::scan(&d).unwrap().fields.iter().any(|f| f.key == "xmp"));
+    let c = pdf::clean(&d).unwrap();
+    assert_eq!(pdf::scan(&c).unwrap().fields, vec![]);
+}
+
+/// Found by the pdf fuzzer: a plain dictionary (not a stream) typed Metadata.
+#[test]
+fn metadata_dictionary_removed() {
+    let mut doc = Document::load_mem(&build(dictionary! {}, false, false)).unwrap();
+    let m = doc.add_object(dictionary! { "Type" => "Metadata" });
+    let root = doc.trailer.get(b"Root").unwrap().as_reference().unwrap();
+    doc.get_dictionary_mut(root).unwrap().set("Odd", m);
+    let mut d = Vec::new();
+    doc.save_to(&mut d).unwrap();
+    assert!(!pdf::scan(&d).unwrap().fields.is_empty());
+    assert_eq!(pdf::scan(&pdf::clean(&d).unwrap()).unwrap().fields, vec![]);
+}

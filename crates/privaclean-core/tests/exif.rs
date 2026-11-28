@@ -45,3 +45,9 @@ fn gps_gets_nearest_place() {
     let f = exif_fields(&common::phone_exif()).unwrap();
     assert!(has(&f, Category::Location, "place", "Istanbul, TR"), "{f:?}");
 }
+
+#[test]
+fn non_ascii_time_does_not_panic() {
+    let blob = common::exif_blob("A", "B", "2026:11:12 21:4ş0", None, 1);
+    assert!(exif_fields(&blob).unwrap().iter().any(|f| f.key == "taken"));
+}

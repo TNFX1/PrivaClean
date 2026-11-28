@@ -126,3 +126,10 @@ fn opens_in_libreoffice() {
         .unwrap();
     assert!(ok.success() && dir.path().join("t.pdf").exists());
 }
+
+#[test]
+fn non_ascii_date_does_not_panic() {
+    let core = CORE_XML.replace("2026-11-12T21:43:10Z", "2026-11-12T21:4ş:10Z");
+    let d = docx_with(&[("docProps/core.xml", core.into())]);
+    assert!(office::scan(&d, Format::Docx).unwrap().fields.iter().any(|f| f.key == "created"));
+}

@@ -103,10 +103,9 @@ pub fn exif_fields(tiff: &[u8]) -> Result<Vec<Field>> {
 /// "2026:11:12 21:43:10" (or the display form "2026-11-12 21:43:10") → "2026-11-12 21:43".
 fn exif_time(v: &str) -> String {
     let v = if v.as_bytes().get(4) == Some(&b':') { v.replacen(':', "-", 2) } else { v.to_string() };
-    if v.len() >= 16 {
-        v[..16].to_string()
-    } else {
-        v
+    match v.get(..16) {
+        Some(s) => s.to_string(),
+        None => v, // shorter, or 16 is inside a multi-byte character
     }
 }
 

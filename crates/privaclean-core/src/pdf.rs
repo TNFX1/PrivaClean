@@ -31,7 +31,7 @@ fn text(o: &Object) -> String {
 /// "D:20261112214310+03'00'" → "2026-11-12 21:43"
 fn pdf_date(s: &str) -> String {
     let d = s.trim_start_matches("D:");
-    if d.len() >= 12 && d[..12].bytes().all(|c| c.is_ascii_digit()) {
+    if d.as_bytes().get(..12).is_some_and(|b| b.iter().all(u8::is_ascii_digit)) {
         format!("{}-{}-{} {}:{}", &d[0..4], &d[4..6], &d[6..8], &d[8..10], &d[10..12])
     } else {
         s.to_string()
@@ -109,6 +109,23 @@ pub fn clean(bytes: &[u8]) -> Result<Vec<u8>> {
         };
         dict.remove(b"Metadata");
         dict.remove(b"PieceInfo");
+    }
+    // metadata objects reachable some other way (odd keys, damaged files) go too
+    let streams: Vec<_> = doc
+        .objects
+        .iter()
+        .filter(|(_, o)| {
+            let dict = match o {
+                Object::Stream(st) => &st.dict,
+                Object::Dictionary(d) => d,
+                _ => return false,
+            };
+            dict.get(b"Type").and_then(Object::as_name).is_ok_and(|n| n == b"Metadata")
+        })
+        .map(|(id, _)| *id)
+        .collect();
+    for id in streams {
+        doc.objects.remove(&id);
     }
     doc.prune_objects();
     let mut out = Vec::new();
