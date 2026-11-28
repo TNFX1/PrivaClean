@@ -50,7 +50,7 @@ test("every i18n key used in HTML and JS exists", () => {
 test("every error code from the app has a message", () => {
   const { en } = I18N();
   const rust = fs.readFileSync(path.join(ROOT, "src-tauri/src/files.rs"), "utf8");
-  const codes = new Set([...rust.matchAll(/=> "([a-z_]+)",?\n/g)].map((m) => m[1]).filter((c) => !["jpeg", "png", "webp", "pdf", "docx", "xlsx", "pptx", "video", "heic", "unknown", "location", "device", "time", "people", "software", "other", "comments", "tracked_changes", "hidden_sheets", "pdf_images"].includes(c)));
+  const codes = new Set([...rust.matchAll(/=> "([a-z_]+)",?\r?\n/g)].map((m) => m[1]).filter((c) => !["jpeg", "png", "webp", "pdf", "docx", "xlsx", "pptx", "video", "heic", "unknown", "location", "device", "time", "people", "software", "other", "comments", "tracked_changes", "hidden_sheets", "pdf_images"].includes(c)));
   codes.add("no_folder");
   codes.add("busy");
   assert.ok(codes.size >= 7, [...codes].join());
