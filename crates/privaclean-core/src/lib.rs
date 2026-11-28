@@ -6,6 +6,7 @@ pub mod geo;
 pub mod jpeg;
 mod model;
 pub mod png;
+pub mod webp;
 mod xmp;
 
 pub use detect::detect;

@@ -181,3 +181,45 @@ pub fn png_with(chunks: &[Vec<u8>]) -> Vec<u8> {
     out.extend_from_slice(&base[ihdr_end..]);
     out
 }
+
+pub fn plain_webp() -> Vec<u8> {
+    let mut out = Vec::new();
+    rgb_image().write_with_encoder(image::codecs::webp::WebPEncoder::new_lossless(&mut out)).unwrap();
+    out
+}
+
+fn riff_chunk(id: &[u8; 4], data: &[u8]) -> Vec<u8> {
+    let mut v = id.to_vec();
+    v.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    v.extend_from_slice(data);
+    if data.len() % 2 == 1 {
+        v.push(0);
+    }
+    v
+}
+
+/// `plain_webp()` rebuilt in extended (VP8X) form with the given optional chunks and flags set.
+pub fn webp_extended(exif: Option<&[u8]>, xmp: Option<&[u8]>, icc: Option<&[u8]>) -> Vec<u8> {
+    let base = plain_webp();
+    let image_chunk = &base[12..]; // the VP8L chunk, already padded
+    let flags = (icc.is_some() as u8) << 5 | (exif.is_some() as u8) << 3 | (xmp.is_some() as u8) << 2;
+    let mut vp8x = vec![flags, 0, 0, 0];
+    vp8x.extend_from_slice(&15u32.to_le_bytes()[..3]); // width - 1
+    vp8x.extend_from_slice(&7u32.to_le_bytes()[..3]); // height - 1
+    let mut body = b"WEBP".to_vec();
+    body.extend(riff_chunk(b"VP8X", &vp8x));
+    if let Some(i) = icc {
+        body.extend(riff_chunk(b"ICCP", i));
+    }
+    body.extend_from_slice(image_chunk);
+    if let Some(e) = exif {
+        body.extend(riff_chunk(b"EXIF", e));
+    }
+    if let Some(x) = xmp {
+        body.extend(riff_chunk(b"XMP ", x));
+    }
+    let mut out = b"RIFF".to_vec();
+    out.extend_from_slice(&(body.len() as u32).to_le_bytes());
+    out.extend(body);
+    out
+}
