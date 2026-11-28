@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/privaclean-core"]
+members = ["crates/privaclean-core", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
