@@ -73,6 +73,7 @@ pub fn scan(bytes: &[u8]) -> Result<Scan> {
             APP2 if c.starts_with(MPF) => extra = true,
             APP13 => s.fields.push(Field::new(Category::Other, "iptc", "present")),
             COM => s.fields.push(Field::new(Category::Other, "comment", String::from_utf8_lossy(c).trim().to_string())),
+            APP14 if c.starts_with(ADOBE) => {}
             0xE3..=0xEC | 0xEE | 0xEF => {
                 s.fields.push(Field::new(Category::Other, format!("app{}", seg.marker() - 0xE0), "present"))
             }
