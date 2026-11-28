@@ -1,0 +1,117 @@
+//! PDF: drop the Info dictionary and XMP metadata, then write the whole file fresh, which also
+//! drops older revisions an incremental save left behind.
+
+use crate::model::{Category, Error, Field, Result, Scan, Warning};
+use lopdf::{Dictionary, Document, Object};
+
+fn load(bytes: &[u8]) -> Result<Document> {
+    let doc = match Document::load_mem(bytes) {
+        Ok(d) => d,
+        Err(_) if bytes.windows(8).any(|w| w == b"/Encrypt") => return Err(Error::Locked),
+        Err(e) => return Err(Error::Malformed(format!("PDF: {e}"))),
+    };
+    // saving would silently drop the protection, so even owner-password-only files are left alone
+    if doc.was_encrypted() || doc.is_encrypted() {
+        return Err(Error::Locked);
+    }
+    Ok(doc)
+}
+
+/// PDF text string: UTF-16BE with a BOM, else treat as Latin-1 (close to PDFDocEncoding).
+fn text(o: &Object) -> String {
+    let Object::String(b, _) = o else { return String::new() };
+    if b.starts_with(&[0xFE, 0xFF]) {
+        let u: Vec<u16> = b[2..].as_chunks::<2>().0.iter().map(|c| u16::from_be_bytes(*c)).collect();
+        String::from_utf16_lossy(&u)
+    } else {
+        b.iter().map(|&c| c as char).collect()
+    }
+}
+
+/// "D:20261112214310+03'00'" → "2026-11-12 21:43"
+fn pdf_date(s: &str) -> String {
+    let d = s.trim_start_matches("D:");
+    if d.len() >= 12 && d[..12].bytes().all(|c| c.is_ascii_digit()) {
+        format!("{}-{}-{} {}:{}", &d[0..4], &d[4..6], &d[6..8], &d[8..10], &d[10..12])
+    } else {
+        s.to_string()
+    }
+}
+
+fn info_dict(doc: &Document) -> Option<&Dictionary> {
+    match doc.trailer.get(b"Info").ok()? {
+        Object::Reference(id) => doc.get_dictionary(*id).ok(),
+        Object::Dictionary(d) => Some(d),
+        _ => None,
+    }
+}
+
+pub fn scan(bytes: &[u8]) -> Result<Scan> {
+    let doc = load(bytes)?;
+    let mut s = Scan::default();
+    if let Some(info) = info_dict(&doc) {
+        for (k, v) in info.iter() {
+            let value = text(v);
+            if value.trim().is_empty() {
+                continue;
+            }
+            let k = String::from_utf8_lossy(k);
+            let (cat, key, value) = match k.as_ref() {
+                "Author" => (Category::People, "author".to_string(), value),
+                "Creator" => (Category::Software, "creator".to_string(), value),
+                "Producer" => (Category::Software, "producer".to_string(), value),
+                "CreationDate" => (Category::Time, "created".to_string(), pdf_date(&value)),
+                "ModDate" => (Category::Time, "modified".to_string(), pdf_date(&value)),
+                other => (Category::Other, other.to_lowercase(), value),
+            };
+            s.fields.push(Field::new(cat, key, value));
+        }
+    }
+    let mut image = false;
+    for obj in doc.objects.values() {
+        let dict = match obj {
+            Object::Stream(st) => &st.dict,
+            Object::Dictionary(d) => d,
+            _ => continue,
+        };
+        if dict.get(b"Subtype").and_then(Object::as_name).is_ok_and(|n| n == b"Image") {
+            image = true;
+        }
+        if dict.get(b"Type").and_then(Object::as_name).is_ok_and(|n| n == b"Metadata") {
+            let xml = match obj {
+                Object::Stream(st) => {
+                    String::from_utf8_lossy(&st.decompressed_content().unwrap_or_else(|_| st.content.clone()))
+                        .into_owned()
+                }
+                _ => String::new(),
+            };
+            s.fields.push(Field::new(Category::Other, "xmp", crate::xmp::summary(&xml)));
+        }
+        if dict.has(b"PieceInfo") {
+            s.fields.push(Field::new(Category::Software, "app_data", "present"));
+        }
+    }
+    if image {
+        s.warnings.push(Warning::PdfEmbeddedImages);
+    }
+    Ok(s)
+}
+
+pub fn clean(bytes: &[u8]) -> Result<Vec<u8>> {
+    let mut doc = load(bytes)?;
+    doc.trailer.remove(b"Info");
+    // XMP can hang off the catalog, pages or images; PieceInfo is per-application private data
+    for obj in doc.objects.values_mut() {
+        let dict = match obj {
+            Object::Stream(st) => &mut st.dict,
+            Object::Dictionary(d) => d,
+            _ => continue,
+        };
+        dict.remove(b"Metadata");
+        dict.remove(b"PieceInfo");
+    }
+    doc.prune_objects();
+    let mut out = Vec::new();
+    doc.save_to(&mut out).map_err(|e| Error::Malformed(format!("PDF: {e}")))?;
+    Ok(out)
+}
