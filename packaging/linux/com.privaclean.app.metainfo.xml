@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.privaclean.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>PrivaClean</name>
+  <developer id="io.github.tnfx1">
+    <name>TNFX1</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <summary>See and remove hidden data in photos and documents</summary>
+  <description>
+    <p>PrivaClean shows in plain words what a photo, PDF or Office file says about you: where a
+    photo was taken, which phone took it, who wrote a document. It removes that data before you
+    share the file, without re-encoding images, and checks the result again.</p>
+    <p>It works fully offline: no accounts, no cloud, no telemetry.</p>
+  </description>
+  <launchable type="desktop-id">com.privaclean.app.desktop</launchable>
+  <url type="homepage">https://github.com/TNFX1/PrivaClean</url>
+  <provides><binary>privaclean</binary></provides>
+  <categories><category>Utility</category><category>Security</category></categories>
+  <releases><release version="1.0.0" date="2026-11-29"/></releases>
+</component>

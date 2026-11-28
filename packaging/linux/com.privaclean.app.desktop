@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=PrivaClean
+GenericName=Metadata Remover
+GenericName[tr]=Gizli Bilgi Temizleyici
+Comment=See and remove hidden data in photos and documents
+Comment[tr]=Fotoğraf ve belgelerdeki gizli bilgileri gör ve temizle
+Exec=privaclean %F
+Icon=privaclean
+Terminal=false
+Categories=Utility;Security;
+Keywords=metadata;exif;gps;location;privacy;clean;konum;gizlilik;temizle;
+MimeType=image/jpeg;image/png;image/webp;application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;
+StartupWMClass=com.privaclean.app
+StartupNotify=true
+NoDisplay=false

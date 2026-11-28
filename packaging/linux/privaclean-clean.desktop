@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=image/jpeg;image/png;image/webp;application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;inode/directory;
+Actions=clean;
+X-KDE-Priority=TopLevel
+
+[Desktop Action clean]
+Name=Remove hidden info
+Name[tr]=Gizli bilgileri temizle
+Icon=privaclean
+Exec=privaclean %F
