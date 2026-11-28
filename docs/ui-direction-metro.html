@@ -1,0 +1,58 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;font-family:Archivo,sans-serif;background:#fff;color:#111418}
+.app{display:grid;grid-template-columns:300px 1fr 460px;height:900px}
+.rail{background:#111418;color:#fff;padding:28px 22px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:22px;font-stretch:115%}
+.brand i{width:40px;height:40px;border-radius:10px;background:#0f8f84;display:block}
+.nav a{display:block;padding:10px 12px;border-radius:8px;color:#c6ccd6;font-weight:600}
+.nav a.on{background:#fff;color:#111418}
+.legend{margin-top:auto;display:grid;gap:8px;font-size:14px;color:#c6ccd6}
+.legend span{display:flex;gap:10px;align-items:center}.legend b{width:22px;height:6px;border-radius:3px;display:block}
+.files{border-right:1px solid #e3e6ea;padding:32px 28px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:44px;font-weight:800;font-stretch:118%;letter-spacing:-.01em}
+.lead{color:#5a6270;font-size:17px;max-width:52ch}
+.drop{border:2px dashed #c8cdd4;border-radius:14px;padding:22px;display:flex;justify-content:space-between;align-items:center}
+.drop strong{font-size:18px}.btn{border:2px solid #111418;border-radius:999px;padding:9px 18px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:14px 8px;border-bottom:1px solid #eceef1}
+tr.sel td{background:#f2f4f6}
+.chip{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}
+.found{background:#ffe7ea;color:#b3001f}.ok{background:#dcf5e7;color:#007a3d}.na{background:#eef0f3;color:#5a6270}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.line{padding:32px 34px;display:flex;flex-direction:column;gap:16px;background:#f7f8f9}
+.line h2{font-size:26px;font-weight:800;font-stretch:112%}
+.meta{color:#5a6270;font-size:15px}
+.route{position:relative;padding-left:46px;display:grid;gap:22px;margin-top:6px}
+.route:before{content:"";position:absolute;left:17px;top:12px;bottom:12px;width:8px;border-radius:4px;background:linear-gradient(#e4002b 0 33%,#0072ce 33% 58%,#ffb81c 58% 80%,#8e4aae 80%)}
+.stop{position:relative}
+.stop:before{content:"";position:absolute;left:-41px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:6px solid var(--c)}
+.stop.big:before{left:-45px;top:-2px;width:30px;height:30px;border-width:8px}
+.stop small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--c);text-transform:uppercase}
+.stop p{font-size:18px;font-weight:600}.stop span{color:#5a6270;font-size:15px}
+.save{margin-top:auto;display:grid;gap:10px}
+.sel2{border:2px solid #d4d8de;border-radius:10px;padding:11px 14px;font-weight:600;display:flex;justify-content:space-between;background:#fff}
+.cta{background:#0f8f84;color:#fff;border-radius:12px;padding:17px;text-align:center;font-weight:800;font-size:19px;font-stretch:110%}
+</style></head><body><div class="app">
+<nav class="rail"><div class="brand"><i></i>PrivaClean</div>
+<div class="nav"><a class="on">Dosyaları kontrol et</a><a>Ayarlar</a></div>
+<div class="legend"><span><b style="background:#e4002b"></b>Nerede</span><span><b style="background:#0072ce"></b>Cihaz</span><span><b style="background:#ffb81c"></b>Ne zaman</span><span><b style="background:#00a651"></b>Kim</span><span><b style="background:#8e4aae"></b>Uygulamalar</span><span>● Çevrimdışı</span></div></nav>
+<section class="files"><h1>Dosyaları kontrol et</h1><p class="lead">Fotoğraflarının ve belgelerinin senin hakkında ne söylediğini gör, paylaşmadan önce sil.</p>
+<div class="drop"><strong>Fotoğraf, PDF veya Office dosyası bırak</strong><span class="btn">Dosya ekle</span></div>
+<table>
+<tr class="sel"><td>IMG_2041.jpg</td><td class="dots"><i style="background:#e4002b"></i><i style="background:#0072ce"></i><i style="background:#ffb81c"></i><i style="background:#8e4aae"></i></td><td><span class="chip found">5 bilgi var</span></td></tr>
+<tr><td>teklif-2026.docx</td><td class="dots"><i style="background:#00a651"></i><i style="background:#ffb81c"></i></td><td><span class="chip found">4 bilgi var</span></td></tr>
+<tr><td>kedi.png</td><td></td><td><span class="chip ok">Gizli bilgi yok</span></td></tr>
+<tr><td>tatil.mp4</td><td></td><td><span class="chip na">Henüz desteklenmiyor</span></td></tr>
+</table></section>
+<aside class="line"><h2>IMG_2041.jpg</h2><p class="meta">JPEG · 3,2 MB · 5 gizli bilgi</p>
+<div class="route">
+<div class="stop big" style="--c:#e4002b"><small>Nerede</small><p>Tam konum — İstanbul yakını</p><span>41.0082, 28.9784</span></div>
+<div class="stop" style="--c:#0072ce"><small>Cihaz</small><p>Apple iPhone 15 Pro</p><span>Seri numarası dahil</span></div>
+<div class="stop" style="--c:#ffb81c"><small>Ne zaman</small><p>12 Kasım 2026, 21:43</p><span>Çekildiği an</span></div>
+<div class="stop" style="--c:#8e4aae"><small>Uygulamalar</small><p>iOS 18.1</p><span>Düzenleme uygulaması</span></div>
+</div>
+<div class="save"><div class="sel2">Temiz dosyaları kaydet: Orijinallerin yanına <span>▾</span></div><div class="cta">2 dosyayı temizle</div></div>
+</aside></div></body></html>
