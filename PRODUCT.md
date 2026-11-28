@@ -38,7 +38,7 @@ Opened right before sharing: a few files are dropped on the window (or sent from
 
 ## Brand Commitments
 
-- Third app of the PrivaApps family (PrivaBlock, PrivaVault). The UI shares PrivaVault's tokens and conventions (from the approved design spec).
+- Third app of the PrivaApps family (PrivaBlock, PrivaVault). Owner (2026-11-29): the UI must NOT copy PrivaVault; a new, modern look that may later be brought to PrivaVault too.
 - Logo: `~/Projeler/PrivaApps-logo/privaclean/privaclean-logo.svg` (teal tile, happy hedgehog with sparkles), chosen by the owner.
 - Voice: plain, direct, no jargon; say what a field means for the person ("shows where you live"), not the tag name.
 
