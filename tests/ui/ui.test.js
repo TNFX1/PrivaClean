@@ -97,3 +97,12 @@ test("the UI never sets inline styles (CSP blocks them)", () => {
   assert.doesNotMatch(read("index.html"), /\sstyle="/);
   assert.doesNotMatch(read("js/app.js"), /\.style\.(?!setProperty)|setAttribute\("style"/);
 });
+
+test("emptying the list doesn't use the clean verb (Turkish)", () => {
+  const { tr } = I18N();
+  assert.doesNotMatch(tr["list.clear"], /temizle/i);
+});
+
+test("the clean sends the output the window showed, so overwrite is never unconfirmed", () => {
+  assert.match(read("js/app.js"), /invoke\("clean_files", \{ paths: [^}]*, output: out \}\)/);
+});

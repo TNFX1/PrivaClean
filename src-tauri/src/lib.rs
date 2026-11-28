@@ -13,7 +13,7 @@ mod settings;
 
 use files::{CleanView, Expanded, ScanView};
 use serde::Serialize;
-use settings::{Settings, Theme};
+use settings::{Output, Settings, Theme};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -73,11 +73,12 @@ fn get_settings(state: State<'_, AppState>) -> Settings {
 #[tauri::command]
 fn save_settings(app: AppHandle, state: State<'_, AppState>, settings: Settings) -> CmdResult<Settings> {
     let s = settings.sanitized();
+    // Memory first: the window and the clean must agree even when the file can't be written.
+    *state.settings.lock().unwrap() = s.clone();
+    apply_theme(&app, s.theme);
     if let Some(dir) = &state.config_dir {
         s.save(dir).map_err(|e| err("io", e))?;
     }
-    apply_theme(&app, s.theme);
-    *state.settings.lock().unwrap() = s.clone();
     Ok(s)
 }
 
@@ -155,13 +156,13 @@ struct CleanSummary {
 
 /// Clean `paths` one by one with the saved output setting; emits `clean-progress` per file.
 #[tauri::command]
-async fn clean_files(app: AppHandle, paths: Vec<PathBuf>) -> CmdResult<CleanSummary> {
+/// `output` is the choice the window showed (and confirmed, for overwrite); it wins over saved settings.
+async fn clean_files(app: AppHandle, paths: Vec<PathBuf>, output: Output) -> CmdResult<CleanSummary> {
     let st = app.state::<AppState>();
     if st.busy.swap(true, Ordering::SeqCst) {
         return Err(err("busy", "another clean is running"));
     }
     st.cancel.store(false, Ordering::SeqCst);
-    let output = st.settings.lock().unwrap().output;
     let folder = st.out_folder.lock().unwrap().clone();
     let app2 = app.clone();
     let summary = blocking(move || {
@@ -219,8 +220,11 @@ pub fn run() {
                 let _ = w.show();
                 let _ = w.set_focus();
             }
+            // Queued, not sent: Explorer starts one process per file, often before the page listens.
+            // The window takes the queue on this signal and once more after it starts listening.
             if !paths.is_empty() {
-                let _ = app.emit("open-paths", paths);
+                app.state::<AppState>().launch_paths.lock().unwrap().extend(paths);
+                let _ = app.emit("open-paths", ());
             }
         }))
         .plugin(tauri_plugin_dialog::init())

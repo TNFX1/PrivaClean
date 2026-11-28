@@ -34,6 +34,7 @@ window.I18N = {
     "badge.cleaning": "Cleaning…",
     "badge.clean": "Clean",
     "badge.kept": "{n} kept",
+    "badge.notes": "See notes",
 
     "err.locked": "Password-protected",
     "err.too_large": "Too large",
@@ -139,7 +140,7 @@ window.I18N = {
     "drop.checking": "{n} dosyaya bakılıyor…",
     "list.count": "{n} dosya · {size}",
     "list.countOne": "1 dosya · {size}",
-    "list.clear": "Temizle",
+    "list.clear": "Listeyi boşalt",
     "list.remove": "{name} listeden çıkar",
     "list.truncated": "Yalnızca ilk {n} dosya eklendi.",
 
@@ -149,6 +150,7 @@ window.I18N = {
     "badge.cleaning": "Temizleniyor…",
     "badge.clean": "Temiz",
     "badge.kept": "{n} kaldı",
+    "badge.notes": "Notlara bak",
 
     "err.locked": "Şifreli",
     "err.too_large": "Çok büyük",

@@ -132,7 +132,7 @@
   }
 
   async function addPaths(paths) {
-    if (!paths || !paths.length || state.busy) return;
+    if (!paths || !paths.length) return; // safe during a clean: the batch was copied when it started
     try { await addExpanded(await invoke("add_paths", { paths })); } catch (e) { showResult(t(`err.${errCode(e)}`), "bad"); }
   }
 
@@ -147,11 +147,13 @@
     if (f.clean) {
       if (f.clean.error) return [t(`err.${f.clean.error}`), "bad"];
       if (f.clean.after.length) return [t("badge.kept", { n: f.clean.after.length }), "warn"];
+      if (f.scan.warnings.length) return [t("badge.notes"), "warn"];
       return [t("badge.clean"), "ok"];
     }
     const s = f.scan;
     if (s.error) return [t(`err.${s.error}`), s.error === "unsupported" || s.error === "locked" ? "na" : "bad"];
     if (s.fields.length) return [t("badge.found", { n: s.fields.length }), "found"];
+    if (s.warnings.length) return [t("badge.notes"), "warn"];
     return [t("badge.none"), "ok"];
   }
 
@@ -235,10 +237,15 @@
     if (error) {
       msg.hidden = false;
       msg.classList.add(error === "unsupported" ? "na" : "bad");
-      msg.textContent = t(`errLong.${error}`, { name: f.clean?.dest ? baseName(f.clean.dest) : f.name });
+      msg.textContent = t(`errLong.${error}`, { name: f.clean?.dest ? baseName(f.clean.dest) : f.name }); // dest = the file in the way
       if (!f.clean?.error) return;
     }
-    if (!s.fields.length) { msg.hidden = false; msg.classList.add("ok"); msg.textContent = t("find.none"); return; }
+    // Warnings first: they stay in the file whatever else happens, so they are never hidden behind "clean".
+    for (const w of s.warnings) $("dWarn").append(el("li", null, t(`warn.${w}`)));
+    if (!s.fields.length) {
+      if (!s.warnings.length) { msg.hidden = false; msg.classList.add("ok"); msg.textContent = t("find.none"); }
+      return;
+    }
 
     const stayed = new Set((f.clean?.after || []).map((x) => x.key));
     const done = f.clean && !f.clean.error;
@@ -258,9 +265,8 @@
       route.append(li);
     }
     $("techRow").hidden = false;
-    for (const w of s.warnings) $("dWarn").append(el("li", null, t(`warn.${w}`)));
     if (done) {
-      $("dProof").hidden = f.clean.after.length > 0;
+      $("dProof").hidden = f.clean.after.length > 0 || s.warnings.length > 0;
       if (f.clean.dest) {
         $("dSaved").hidden = false;
         $("dSavedName").textContent = t("find.savedAs", { name: baseName(f.clean.dest) });
@@ -290,10 +296,16 @@
     btn.textContent = n === 0 ? t("clean.nothing") : n === 1 ? t("clean.btnOne") : t("clean.btn", { n });
   }
 
+  // Scans and clean events arrive per file; drawing once per frame keeps a 10,000-file list responsive.
+  let frame = 0;
   function render() {
-    renderList();
-    renderDetail();
-    renderSave();
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      renderList();
+      renderDetail();
+      renderSave();
+    });
   }
 
   function showResult(text, kind) {
@@ -317,7 +329,7 @@
     if (state.busy) { invoke("cancel"); return; }
     const todo = state.files.filter(cleanable);
     if (!todo.length) return;
-    const out = state.settings.output;
+    const out = $("output").value; // what the person sees and confirms is what Rust uses
     if (out === "folder" && !state.folder) { showResult(t("errLong.no_folder"), "bad"); return; }
     if (out === "overwrite" && !(await confirmOverwrite(todo.length))) return;
 
@@ -326,7 +338,7 @@
     for (const f of todo) f.status = "cleaning";
     render();
     try {
-      const sum = await invoke("clean_files", { paths: todo.map((f) => f.path) });
+      const sum = await invoke("clean_files", { paths: todo.map((f) => f.path), output: out });
       const parts = [];
       if (sum.cleaned) parts.push(t("clean.done", { n: sum.cleaned }));
       if (sum.partial) parts.push(t("clean.kept", { n: sum.partial }));
@@ -429,14 +441,19 @@
     render();
 
     await TAURI.event.listen("clean-progress", onProgress);
-    await TAURI.event.listen("open-paths", (e) => addPaths(e.payload));
+    // A signal only: the files wait in Rust's queue, so none are lost before this listener exists.
+    await TAURI.event.listen("open-paths", takeQueued);
     await TAURI.event.listen("system-theme", (e) => { state.systemDark = e.payload; applyTheme(); });
     await TAURI.webview.getCurrentWebview().onDragDropEvent((ev) => {
       const type = ev.payload.type;
       $("drop").classList.toggle("over", type === "enter" || type === "over");
       if (type === "drop") { showView("check"); addPaths(ev.payload.paths); }
     });
-    try { await addExpanded(await invoke("take_launch_paths")); } catch { /* nothing passed at launch */ }
+    await takeQueued();
+  }
+
+  async function takeQueued() {
+    try { await addExpanded(await invoke("take_launch_paths")); } catch (e) { showResult(t(`err.${errCode(e)}`), "bad"); }
   }
 
   document.addEventListener("DOMContentLoaded", init);

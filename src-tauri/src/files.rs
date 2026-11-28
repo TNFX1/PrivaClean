@@ -162,7 +162,11 @@ pub fn scan_one(path: &Path) -> ScanView {
             error: None,
         },
         Err(e) => {
-            let format = std::fs::read(path).map(|b| format_name(privaclean_core::detect(&b))).unwrap_or("unknown");
+            // Only the head of the file: the error may be TooLarge, and detect() needs no more.
+            let format = match &e {
+                Error::Unsupported(f) => format_name(*f),
+                _ => head(path).map(|b| format_name(privaclean_core::detect(&b))).unwrap_or("unknown"),
+            };
             ScanView { format, error: Some(error_code(&e)), ..Default::default() }
         }
     }
@@ -180,8 +184,19 @@ pub fn clean_one(path: &Path, output: Output, folder: Option<&Path>) -> CleanVie
             after: r.after.as_ref().map(views).unwrap_or_default(),
             error: None,
         },
-        Err(e) => CleanView { error: Some(error_code(&e)), ..Default::default() },
+        Err(e) => {
+            // The message names the file in the way, not the original.
+            let dest = if let Error::Exists(p) = &e { Some(p.clone()) } else { None };
+            CleanView { dest, error: Some(error_code(&e)), ..Default::default() }
+        }
     }
+}
+
+fn head(path: &Path) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let mut b = Vec::new();
+    std::fs::File::open(path)?.take(64 * 1024).read_to_end(&mut b)?;
+    Ok(b)
 }
 
 #[cfg(test)]
@@ -282,5 +297,28 @@ mod tests {
         assert_eq!(scan_one(&t).error, Some("unsupported"));
         assert_eq!(scan_one(&d.path().join("gone.jpg")).error, Some("io"));
         assert_eq!(clean_one(&d.path().join("gone.jpg"), Output::Beside, None).error, Some("io"));
+    }
+
+    #[test]
+    fn exists_error_names_the_file_in_the_way() {
+        let d = tempfile::tempdir().unwrap();
+        let src = d.path().join("IMG.jpg");
+        fs::write(&src, jpeg_with_gps()).unwrap();
+        fs::write(d.path().join("IMG.clean.jpg"), b"old").unwrap();
+        let v = clean_one(&src, Output::Beside, None);
+        assert_eq!(v.error, Some("exists"));
+        assert_eq!(v.dest.as_deref(), Some(d.path().join("IMG.clean.jpg").as_path()));
+    }
+
+    #[test]
+    fn unsupported_scan_keeps_the_format_without_reading_the_file() {
+        let d = tempfile::tempdir().unwrap();
+        let v = d.path().join("clip.mp4");
+        let mut mp4 = b"\0\0\0\x18ftypmp42".to_vec();
+        mp4.resize(200_000, 0);
+        fs::write(&v, mp4).unwrap();
+        let s = scan_one(&v);
+        assert_eq!(s.error, Some("unsupported"));
+        assert_eq!(s.format, "video");
     }
 }
