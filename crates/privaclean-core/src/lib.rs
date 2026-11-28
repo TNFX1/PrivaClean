@@ -1,6 +1,7 @@
 //! PrivaClean core: find and remove hidden metadata in photos and documents, offline.
 
 mod detect;
+pub mod exif;
 mod model;
 
 pub use detect::detect;
