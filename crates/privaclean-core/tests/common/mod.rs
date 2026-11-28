@@ -108,3 +108,47 @@ pub fn app1(tiff: &[u8]) -> Vec<u8> {
 pub fn phone_exif() -> Vec<u8> {
     exif_blob("Apple", "iPhone 15 Pro", "2026:11:12 21:43:10", Some((41.0082, 28.9784)), 6)
 }
+
+/// A small real image: 16×8 gradient.
+pub fn rgb_image() -> image::RgbImage {
+    image::RgbImage::from_fn(16, 8, |x, y| image::Rgb([(x * 15) as u8, (y * 30) as u8, 128]))
+}
+
+pub fn plain_jpeg() -> Vec<u8> {
+    let mut out = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 90).encode_image(&rgb_image()).unwrap();
+    out
+}
+
+/// `plain_jpeg()` with extra `(marker, payload)` segments inserted right after SOI.
+pub fn jpeg_with(segments: &[(u8, Vec<u8>)]) -> Vec<u8> {
+    let base = plain_jpeg();
+    let mut out = base[..2].to_vec();
+    for (marker, payload) in segments {
+        out.extend_from_slice(&[0xFF, *marker]);
+        out.extend_from_slice(&((payload.len() + 2) as u16).to_be_bytes());
+        out.extend_from_slice(payload);
+    }
+    out.extend_from_slice(&base[2..]);
+    out
+}
+
+pub fn xmp_packet(author: &str) -> Vec<u8> {
+    let mut v = b"http://ns.adobe.com/xap/1.0/\0".to_vec();
+    v.extend_from_slice(format!(r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator><rdf:Seq><rdf:li>{author}</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta>"#).as_bytes());
+    v
+}
+
+pub fn icc_segment() -> Vec<u8> {
+    let mut v = b"ICC_PROFILE\0\x01\x01".to_vec();
+    v.extend_from_slice(&[7u8; 64]);
+    v
+}
+
+pub fn decode_rgb(bytes: &[u8]) -> Vec<u8> {
+    image::load_from_memory(bytes).unwrap().to_rgb8().into_raw()
+}
+
+pub fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    hay.windows(needle.len()).any(|w| w == needle)
+}

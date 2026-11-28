@@ -3,7 +3,9 @@
 mod detect;
 pub mod exif;
 pub mod geo;
+pub mod jpeg;
 mod model;
+mod xmp;
 
 pub use detect::detect;
 pub use model::{Category, Error, Field, Format, Report, Result, Scan, Warning};
