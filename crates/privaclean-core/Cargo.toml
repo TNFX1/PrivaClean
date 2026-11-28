@@ -12,6 +12,7 @@ flate2 = "1.1.11"
 img-parts = "0.4.2"
 kamadak-exif = "0.6.2"
 lopdf = { version = "0.47.0", default-features = false }
+quick-xml = "0.42.0"
 thiserror = "2.0.21"
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 

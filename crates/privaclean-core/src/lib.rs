@@ -5,6 +5,7 @@ pub mod exif;
 pub mod geo;
 pub mod jpeg;
 mod model;
+pub mod office;
 pub mod pdf;
 pub mod png;
 pub mod webp;

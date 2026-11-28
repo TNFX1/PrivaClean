@@ -223,3 +223,78 @@ pub fn webp_extended(exif: Option<&[u8]>, xmp: Option<&[u8]>, icc: Option<&[u8]>
     out.extend(body);
     out
 }
+
+pub const CORE_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Efe</dc:creator><cp:lastModifiedBy>Efe</cp:lastModifiedBy><cp:revision>14</cp:revision><dcterms:created xsi:type="dcterms:W3CDTF">2026-11-12T21:43:10Z</dcterms:created></cp:coreProperties>"#;
+pub const APP_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Template>Normal.dotm</Template><TotalTime>312</TotalTime><Application>Microsoft Office Word</Application><Company>PrivaApps</Company></Properties>"#;
+pub const CUSTOM_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"><property name="Client">ACME</property></Properties>"#;
+pub const DOCUMENT_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hello PrivaClean</w:t></w:r></w:p></w:body></w:document>"#;
+
+/// A Word file from parts; content types and package rels are generated to match.
+pub fn office_zip(main_type: &str, parts: &[(&str, Vec<u8>)]) -> Vec<u8> {
+    use std::io::Write;
+    let mut ct = String::from(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>"#,
+    );
+    let mut rels = String::from(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#,
+    );
+    for (i, (name, _)) in parts.iter().enumerate() {
+        let (ty, rel) = match *name {
+            "word/document.xml" | "xl/workbook.xml" | "ppt/presentation.xml" => (
+                main_type.to_string(),
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument",
+            ),
+            "docProps/core.xml" => (
+                "application/vnd.openxmlformats-package.core-properties+xml".into(),
+                "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties",
+            ),
+            "docProps/app.xml" => (
+                "application/vnd.openxmlformats-officedocument.extended-properties+xml".into(),
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties",
+            ),
+            "docProps/custom.xml" => (
+                "application/vnd.openxmlformats-officedocument.custom-properties+xml".into(),
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties",
+            ),
+            _ => continue,
+        };
+        ct.push_str(&format!(r#"<Override PartName="/{name}" ContentType="{ty}"/>"#));
+        rels.push_str(&format!(r#"<Relationship Id="rId{i}" Type="{rel}" Target="{name}"/>"#));
+    }
+    ct.push_str("</Types>");
+    rels.push_str("</Relationships>");
+    let mut buf = std::io::Cursor::new(Vec::new());
+    let mut z = zip::ZipWriter::new(&mut buf);
+    let opt = zip::write::SimpleFileOptions::default();
+    for (name, data) in [("[Content_Types].xml", ct.into_bytes()), ("_rels/.rels", rels.into_bytes())]
+        .into_iter()
+        .chain(parts.iter().map(|(n, d)| (*n, d.clone())))
+    {
+        z.start_file(name, opt).unwrap();
+        z.write_all(&data).unwrap();
+    }
+    z.finish().unwrap();
+    buf.into_inner()
+}
+
+pub const DOCX_TYPE: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+pub const XLSX_TYPE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
+
+pub fn docx_with(extra: &[(&str, Vec<u8>)]) -> Vec<u8> {
+    let mut parts = vec![("word/document.xml", DOCUMENT_XML.as_bytes().to_vec())];
+    parts.extend(extra.iter().cloned());
+    office_zip(DOCX_TYPE, &parts)
+}
+
+pub fn zip_entry(zip_bytes: &[u8], name: &str) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).ok()?;
+    let mut f = z.by_name(name).ok()?;
+    let mut v = Vec::new();
+    f.read_to_end(&mut v).ok()?;
+    Some(v)
+}
