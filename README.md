@@ -1,8 +1,8 @@
-<p align="center"><img src="src-tauri/icons/128x128.png" width="96" alt=""></p>
-
-# PrivaClean
-
-See what your photos and documents say about you, and remove it before you share them.
+<div align="center">
+  <img src="assets/logo.svg" alt="PrivaClean logo" width="112">
+  <h1>PrivaClean</h1>
+  <p><b>See what your photos and documents say about you, and remove it before you share them.</b></p>
+</div>
 
 A phone photo can carry the exact place it was taken, the phone's model and serial number, and the
 minute it was shot. A Word file or PDF can carry the author's name, the company, and how long it was
