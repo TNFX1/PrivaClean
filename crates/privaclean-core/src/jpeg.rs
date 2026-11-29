@@ -107,6 +107,11 @@ pub fn clean(bytes: &[u8]) -> Result<Vec<u8>> {
         let at = usize::from(j.segments().first().is_some_and(|s| s.marker() == 0xE0));
         j.segments_mut().insert(at, JpegSegment::new_with_contents(APP1, Bytes::from(payload)));
     }
-    // parse() cut the input at the first image's EOI, so trailing pictures are already gone
-    Ok(j.encoder().bytes().to_vec())
+    // parse() cut the input at the first image's EOI, so trailing pictures are already gone. On malformed input
+    // img-parts can still write bytes past what image_end() calls the end (a stray FF D9 kept inside scan data);
+    // cut there too, so the output is one image by the same rule scan() uses.
+    let mut out = j.encoder().bytes().to_vec();
+    let end = image_end(&out).ok_or_else(|| Error::Malformed("JPEG: no end of image".into()))?;
+    out.truncate(end);
+    Ok(out)
 }

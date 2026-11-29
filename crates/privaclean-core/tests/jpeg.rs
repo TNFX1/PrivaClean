@@ -101,3 +101,13 @@ fn broken_exif_still_cleaned() {
     let c = jpeg::clean(&d).unwrap();
     assert_eq!(jpeg::scan(&c).unwrap().fields, vec![]);
 }
+
+// Found by the weekly fuzz run (2026-11-29): an invalid marker before the image made the cleaned file
+// end in two EOIs, so the re-check reported an "extra image" the clean had already removed.
+#[test]
+fn cleaned_fuzz_case_rescans_clean() {
+    let bytes = include_bytes!("fixtures/fuzz/jpeg-extra-after-clean.jpg");
+    let cleaned = jpeg::clean(bytes).expect("cleans");
+    let s = jpeg::scan(&cleaned).expect("rescans");
+    assert!(s.fields.is_empty(), "left after clean: {:?}", s.fields);
+}
