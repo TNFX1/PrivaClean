@@ -95,7 +95,7 @@ The core is also fuzzed weekly (`fuzz/`, `.github/workflows/fuzz.yml`).
 ## Credits
 
 Town names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0), see
-`crates/privaclean-core/data/NOTICE`. Font: [Archivo](https://github.com/Omnibus-Type/Archivo)
+`crates/privaclean-core/data/NOTICE`. Font: [IBM Plex Sans](https://github.com/IBM/plex)
 (SIL OFL 1.1).
 
 ## Türkçe
