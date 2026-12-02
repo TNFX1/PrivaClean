@@ -256,7 +256,7 @@
         const item = el("li", done ? (stayed.has(fld.key) ? "kept" : "gone") : null);
         const lab = window.Labels.label(fld.key, state.lang);
         item.append(el("p", "fact-title", lab.title));
-        if (fld.value) item.append(el("span", "fact-value", fld.value));
+        if (fld.value) item.append(el("span", "fact-value", fld.value === "present" ? t("find.present") : fld.value));
         if (state.tech) item.append(el("code", "fact-key", fld.key));
         if (done) item.append(el("span", "fact-state", stayed.has(fld.key) ? t("find.stayed") : t("find.removed")));
         ul.append(item);

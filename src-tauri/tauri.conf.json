@@ -81,6 +81,7 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
+        "languages": ["English", "Turkish"],
         "installerHooks": "../packaging/windows/hooks.nsh"
       }
     }

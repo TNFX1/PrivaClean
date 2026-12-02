@@ -91,8 +91,8 @@ pub fn exif_fields(tiff: &[u8]) -> Result<Vec<Field>> {
             push(Field::new(Category::Location, "place", place));
         }
     }
-    if let Some(f) = exif.get_field(Tag::GPSAltitude, In::PRIMARY) {
-        push(Field::new(Category::Location, "gps_altitude", f.display_value().with_unit(&exif).to_string()));
+    if let Some(m) = altitude(&exif) {
+        push(Field::new(Category::Location, "gps_altitude", format!("{m:.1} m")));
     }
     if thumbnail {
         push(Field::new(Category::Other, "thumbnail", "present"));
@@ -107,6 +107,14 @@ fn exif_time(v: &str) -> String {
         Some(s) => s.to_string(),
         None => v, // shorter, or 16 is inside a multi-byte character
     }
+}
+
+/// Metres, negative below sea level; "m" reads the same in every UI language.
+fn altitude(exif: &exif::Exif) -> Option<f64> {
+    let Value::Rational(r) = &exif.get_field(Tag::GPSAltitude, In::PRIMARY)?.value else { return None };
+    let r = r.first().filter(|r| r.denom != 0)?;
+    let below = matches!(exif.get_field(Tag::GPSAltitudeRef, In::PRIMARY).map(|f| &f.value), Some(Value::Byte(b)) if b.first() == Some(&1));
+    Some(if below { -r.to_f64() } else { r.to_f64() })
 }
 
 fn coord(exif: &exif::Exif, tag: Tag, ref_tag: Tag, negative: u8) -> Option<f64> {

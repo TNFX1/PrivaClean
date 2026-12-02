@@ -13,6 +13,7 @@ fn fields_by_category() {
     assert!(has(&f, Category::Device, "camera_model", "iPhone 15 Pro"), "{f:?}");
     assert!(has(&f, Category::Time, "taken", "2026-11-12 21:43"), "{f:?}");
     assert!(has(&f, Category::Location, "gps", "41.0082, 28.9784"), "{f:?}");
+    assert!(has(&f, Category::Location, "gps_altitude", "12.5 m"), "{f:?}");
     assert!(!f.iter().any(|x| x.key.contains("Orientation")), "orientation is not personal: {f:?}");
 }
 

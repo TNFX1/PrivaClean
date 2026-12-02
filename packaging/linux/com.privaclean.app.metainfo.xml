@@ -19,5 +19,5 @@
   <url type="homepage">https://github.com/TNFX1/PrivaClean</url>
   <provides><binary>privaclean</binary></provides>
   <categories><category>Utility</category><category>Security</category></categories>
-  <releases><release version="1.0.0" date="2026-11-29"/></releases>
+  <releases><release version="1.0.1" date="2026-12-02"/><release version="1.0.0" date="2026-11-29"/></releases>
 </component>

@@ -73,6 +73,8 @@ pub fn exif_blob(make: &str, model: &str, taken: &str, gps: Option<(f64, f64)>, 
             rationals(2, &dms(lat)),
             ascii(3, if lon < 0.0 { "W" } else { "E" }),
             rationals(4, &dms(lon)),
+            Entry(5, 1, 1, vec![0]), // GPSAltitudeRef: above sea level
+            rationals(6, &[(125, 10)]),
         ]
     });
     let mut ifd0 = vec![ascii(0x010F, make), ascii(0x0110, model), short(0x0112, orientation), long(0x8769, 0)];
