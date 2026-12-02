@@ -59,6 +59,88 @@
     identifier: ["Identifier", "Tanımlayıcı"],
   };
 
+  // Camera settings the core passes through under their EXIF tag names (category "other").
+  const CAMERA = {
+    ExposureTime: ["Exposure time (s)", "Pozlama süresi (sn)"],
+    FNumber: ["Aperture (f-number)", "Diyafram (f değeri)"],
+    ExposureProgram: ["Exposure program", "Pozlama programı"],
+    PhotographicSensitivity: ["ISO", "ISO"],
+    SensitivityType: ["Sensitivity type", "Hassasiyet türü"],
+    ShutterSpeedValue: ["Shutter speed (APEX)", "Enstantane hızı (APEX)"],
+    ApertureValue: ["Aperture (APEX)", "Diyafram (APEX)"],
+    BrightnessValue: ["Brightness (APEX)", "Parlaklık (APEX)"],
+    ExposureBiasValue: ["Exposure compensation", "Pozlama telafisi"],
+    MaxApertureValue: ["Widest aperture", "En geniş diyafram"],
+    MeteringMode: ["Metering mode", "Ölçüm modu"],
+    LightSource: ["Light source", "Işık kaynağı"],
+    Flash: ["Flash", "Flaş"],
+    FocalLength: ["Focal length (mm)", "Odak uzaklığı (mm)"],
+    FocalLengthIn35mmFilm: ["Focal length, 35 mm equivalent", "Odak uzaklığı, 35 mm karşılığı"],
+    SubjectArea: ["Subject area", "Konunun yeri"],
+    SubjectDistance: ["Subject distance", "Konu uzaklığı"],
+    SubjectDistanceRange: ["Subject distance range", "Konu uzaklığı aralığı"],
+    MakerNote: ["Maker's private data", "Üreticinin özel verisi"],
+    SubSecTime: ["Fraction of a second", "Saniye kesri"],
+    SubSecTimeOriginal: ["Fraction of a second (taken)", "Saniye kesri (çekim)"],
+    SubSecTimeDigitized: ["Fraction of a second (saved)", "Saniye kesri (kayıt)"],
+    SensingMethod: ["Sensor type", "Sensör türü"],
+    FileSource: ["File source", "Dosya kaynağı"],
+    SceneType: ["Scene type", "Sahne türü"],
+    CustomRendered: ["Image processing", "Görüntü işleme"],
+    ExposureMode: ["Exposure mode", "Pozlama modu"],
+    WhiteBalance: ["White balance", "Beyaz dengesi"],
+    DigitalZoomRatio: ["Digital zoom", "Dijital yakınlaştırma"],
+    SceneCaptureType: ["Scene mode", "Çekim modu"],
+    GainControl: ["Gain control", "Kazanç kontrolü"],
+    Contrast: ["Contrast", "Kontrast"],
+    Saturation: ["Saturation", "Doygunluk"],
+    Sharpness: ["Sharpness", "Keskinlik"],
+    CompositeImage: ["Composite image", "Birleşik görüntü"],
+    LensSpecification: ["Lens specification", "Lens özellikleri"],
+  };
+
+  // Turkish for the EXIF library's English value words, used only on CAMERA keys (never on free text).
+  const VALUE_TR = {
+    "not fired": "patlamadı", "fired": "patladı",
+    "no return light detection function": "dönüş ışığı algılanmıyor",
+    "return light status 1 (reserved)": "dönüş ışığı durumu 1 (ayrılmış)",
+    "return light not detected": "dönüş ışığı algılanmadı", "return light detected": "dönüş ışığı algılandı",
+    "auto mode 0 (unknown)": "mod bilinmiyor", "forced": "zorla", "suppressed": "kapalı", "auto": "otomatik",
+    "no function present": "flaş yok", "red-eye reduction": "kırmızı göz azaltma", "unknown MSB bits": "bilinmeyen bitler",
+    "not defined": "tanımsız", "manual": "elle", "normal program": "normal program",
+    "aperture priority": "diyafram öncelikli", "shutter priority": "enstantane öncelikli",
+    "creative program": "yaratıcı program", "action program": "hareket programı",
+    "portrait mode": "portre modu", "landscape mode": "manzara modu",
+    "unknown": "bilinmiyor", "average": "ortalama", "center-weighted average": "merkez ağırlıklı ortalama",
+    "spot": "nokta", "multi-spot": "çok noktalı", "pattern": "matris", "partial": "kısmi", "other": "diğer",
+    "daylight": "gün ışığı", "fluorescent": "floresan", "tungsten": "akkor (tungsten)", "flash": "flaş",
+    "fine weather": "açık hava", "cloudy weather": "bulutlu hava", "shade": "gölge",
+    "standard light A": "standart ışık A", "standard light B": "standart ışık B", "standard light C": "standart ışık C",
+    "ISO studio tungsten": "ISO stüdyo akkor ışığı",
+    "one-chip color area sensor": "tek çipli renkli sensör", "two-chip color area sensor": "iki çipli renkli sensör",
+    "three-chip color area sensor": "üç çipli renkli sensör", "color sequential area sensor": "sıralı renkli alan sensörü",
+    "trilinear sensor": "üç çizgili sensör", "color sequential linear sensor": "sıralı renkli çizgi sensörü",
+    "others": "diğer", "transparency scanner": "slayt tarayıcı", "reflective scanner": "belge tarayıcı",
+    "digital still camera": "dijital fotoğraf makinesi", "directly photographed image": "doğrudan çekilmiş görüntü",
+    "normal process": "normal", "custom process": "özel işleme",
+    "auto exposure": "otomatik pozlama", "manual exposure": "elle pozlama", "auto bracket": "otomatik basamaklama",
+    "auto white balance": "otomatik", "manual white balance": "elle", "unused": "kullanılmadı",
+    "standard": "standart", "landscape": "manzara", "portrait": "portre", "night scene": "gece",
+    "none": "yok", "low gain up": "düşük artış", "high gain up": "yüksek artış",
+    "low gain down": "düşük azalış", "high gain down": "yüksek azalış",
+    "normal": "normal", "soft": "yumuşak", "hard": "sert",
+    "low saturation": "düşük", "high saturation": "yüksek",
+    "macro": "makro", "close view": "yakın", "distant view": "uzak",
+    "non-composite": "birleşik değil", "composite (general)": "birleşik", "composite (at the moment of shooting)": "çekim anında birleşik",
+  };
+
+  /** The value as the person should read it: camera words in Turkish, "present" as Yes/Var. */
+  function value(key, v, lang) {
+    if (v === "present") return lang === "tr" ? "Var" : "Yes";
+    if (lang !== "tr" || !CAMERA[key]) return v;
+    return v.split(", ").map((part) => VALUE_TR[part] || part).join(", ");
+  }
+
   const VENDOR = ["Vendor data ({n})", "Üretici verisi ({n})"];
   const IN_IMAGE = ["In {file}: ", "{file} içinde: "];
 
@@ -77,10 +159,11 @@
       return { title, known: inner.known };
     }
     if (L[key]) return { title: L[key][i], known: true };
+    if (CAMERA[key]) return { title: CAMERA[key][i], known: true };
     const app = /^app(\d+)$/.exec(key);
     if (app) return { title: VENDOR[i].replace("{n}", app[1]), known: true };
     return { title: humanize(key), known: false };
   }
 
-  window.Labels = { label, humanize };
+  window.Labels = { label, value, humanize };
 })();

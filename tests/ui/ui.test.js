@@ -76,10 +76,23 @@ test("prefixed and unknown keys still read well", () => {
   const img = L.label("image1.jpeg: gps", "en");
   assert.match(img.title, /image1\.jpeg/);
   assert.match(img.title, /location/i);
-  const raw = L.label("ExposureTime", "en");
+  const raw = L.label("ImageNumber", "en");
   assert.equal(raw.known, false);
-  assert.equal(raw.title, "Exposure time");
+  assert.equal(raw.title, "Image number");
   assert.equal(L.label("app5", "tr").known, true);
+});
+
+test("camera settings read in Turkish, free text is never translated", () => {
+  const L = LABELS();
+  assert.equal(L.label("Flash", "tr").title, "Flaş");
+  assert.equal(L.label("WhiteBalance", "tr").known, true);
+  assert.equal(L.value("Flash", "not fired, auto", "tr"), "patlamadı, otomatik");
+  assert.equal(L.value("MeteringMode", "pattern", "tr"), "matris");
+  assert.equal(L.value("FNumber", "1.78", "tr"), "1.78");
+  assert.equal(L.value("Flash", "not fired, auto", "en"), "not fired, auto");
+  assert.equal(L.value("user_comment", "auto", "tr"), "auto");
+  assert.equal(L.value("gps", "40.9819, 29.0257", "tr"), "40.9819, 29.0257");
+  assert.equal(L.value("iptc", "present", "tr"), "Var");
 });
 
 test("no innerHTML/outerHTML/insertAdjacentHTML/eval anywhere in the UI", () => {

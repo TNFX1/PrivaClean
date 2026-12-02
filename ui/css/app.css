@@ -179,6 +179,7 @@ button:disabled { cursor: not-allowed; }
 .drop-actions .btn:first-child { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .drop-actions .btn:first-child:hover { filter: brightness(1.07); }
 .btn.ghost { background: transparent; }
+.btn.retry { margin-top: 8px; }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn.danger:hover { filter: brightness(1.07); }
 .link-btn {

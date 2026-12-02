@@ -131,6 +131,18 @@
     await Promise.all([worker(), worker(), worker()]);
   }
 
+  // Errors the person can fix outside PrivaClean (a password, a file in the way, permissions), then retry.
+  const RETRYABLE = new Set(["locked", "exists", "io", "busy", "internal"]);
+
+  /** Checks a failed file again from scratch, so it can be cleaned once the cause is gone. */
+  async function retry(f) {
+    if (!f || state.busy) return;
+    f.status = "scanning";
+    f.clean = null;
+    render();
+    await scanAll([f]);
+  }
+
   async function addPaths(paths) {
     if (!paths || !paths.length) return; // safe during a clean: the batch was copied when it started
     try { await addExpanded(await invoke("add_paths", { paths })); } catch (e) { showResult(t(`err.${errCode(e)}`), "bad"); }
@@ -230,6 +242,7 @@
     $("techRow").hidden = true;
     const msg = $("dMsg");
     msg.hidden = true;
+    $("dRetry").hidden = true;
     msg.className = "msg";
 
     if (f.status === "scanning" || !s) { msg.hidden = false; msg.textContent = t("badge.scanning"); return; }
@@ -238,6 +251,7 @@
       msg.hidden = false;
       msg.classList.add(error === "unsupported" ? "na" : "bad");
       msg.textContent = t(`errLong.${error}`, { name: f.clean?.dest ? baseName(f.clean.dest) : f.name }); // dest = the file in the way
+      $("dRetry").hidden = !RETRYABLE.has(error) || state.busy;
       if (!f.clean?.error) return;
     }
     // Warnings first: they stay in the file whatever else happens, so they are never hidden behind "clean".
@@ -256,7 +270,7 @@
         const item = el("li", done ? (stayed.has(fld.key) ? "kept" : "gone") : null);
         const lab = window.Labels.label(fld.key, state.lang);
         item.append(el("p", "fact-title", lab.title));
-        if (fld.value) item.append(el("span", "fact-value", fld.value === "present" ? t("find.present") : fld.value));
+        if (fld.value) item.append(el("span", "fact-value", window.Labels.value(fld.key, fld.value, state.lang)));
         if (state.tech) item.append(el("code", "fact-key", fld.key));
         if (done) item.append(el("span", "fact-state", stayed.has(fld.key) ? t("find.stayed") : t("find.removed")));
         ul.append(item);
@@ -388,6 +402,7 @@
     $("addFolder").addEventListener("click", () => pick(true));
     $("clearList").addEventListener("click", () => { state.files = []; state.selected = null; showResult("", ""); render(); });
     $("cleanBtn").addEventListener("click", clean);
+    $("dRetry").addEventListener("click", () => retry(file(state.selected)));
     $("tech").addEventListener("change", (e) => { state.tech = e.target.checked; renderDetail(); });
     $("dReveal").addEventListener("click", () => {
       const f = file(state.selected);

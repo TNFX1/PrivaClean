@@ -3,7 +3,7 @@
 # Builds PrivaClean from source against the system WebKitGTK. Local test build from a checkout:
 #   cd packaging/arch && PRIVACLEAN_LOCAL_SRC=../.. makepkg -f
 pkgname=privaclean
-pkgver=1.0.1
+pkgver=1.0.2
 pkgrel=1
 pkgdesc="See and remove hidden data (location, device, author) in photos and documents"
 arch=('x86_64' 'aarch64')
