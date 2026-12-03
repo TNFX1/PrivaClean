@@ -11,8 +11,24 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    name: Tag matches Cargo.toml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the tag with the workspace version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ "${GITHUB_REF_NAME#v}" != "$v" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml version $v; bump [workspace.package] version and tag again"
+            exit 1
+          fi
+          echo "tag ${GITHUB_REF_NAME} matches Cargo.toml $v"
+
   bundle:
     name: Bundle (${{ matrix.os }})
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -96,6 +112,7 @@ jobs:
 
   arch:
     name: Bundle (Arch Linux package)
+    needs: version
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
