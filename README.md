@@ -66,6 +66,34 @@ privaclean clean [--in-place] <files...>  write name.clean.ext copies (or replac
 
 Exit status: 0 all clean, 1 some files failed or kept data, 2 usage.
 
+## Uninstall
+
+Uninstalling removes the program only. Your files and the `.clean` copies PrivaClean wrote are ordinary files and stay where they are.
+
+**1. Remove the program**
+
+| Installed with | Remove with |
+| --- | --- |
+| Arch / CachyOS package | `sudo pacman -R privaclean` |
+| Debian / Ubuntu `.deb` | `sudo apt remove priva-clean` |
+| Fedora / openSUSE `.rpm` | `sudo dnf remove priva-clean` (openSUSE: `sudo zypper remove priva-clean`) |
+| AppImage | delete the `.AppImage` file |
+| Windows installer | *Settings → Apps → Installed apps* → **PrivaClean** → **⋯ → Uninstall** |
+| Windows portable | delete `PrivaClean-Portable-….exe` |
+
+The packages also remove the menu entry, the icons and the right-click items in GNOME Files and Dolphin.
+
+**2. Remove your settings (optional)**
+
+Linux:
+```bash
+rm -rf ~/.config/privaclean ~/.local/share/com.privaclean.app
+```
+Windows (PowerShell):
+```powershell
+Remove-Item -Recurse -Force "$env:APPDATA\PrivaClean", "$env:LOCALAPPDATA\com.privaclean.app" -ErrorAction SilentlyContinue
+```
+
 ## Build from source
 
 Needs Rust 1.90+ and, on Linux, WebKitGTK 4.1 (`libwebkit2gtk-4.1-dev` / `webkit2gtk-4.1`).
