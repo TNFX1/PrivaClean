@@ -47,15 +47,20 @@ reported as locked and left alone. Files over 512 MB are skipped.
 
 ## Install
 
-Download from [Releases](https://github.com/TNFX1/PrivaClean/releases):
+| System | Get it from [Releases](https://github.com/TNFX1/PrivaClean/releases) | Guide |
+| --- | --- | --- |
+| Arch Linux, CachyOS, Manjaro | `privaclean-…-x86_64.pkg.tar.zst`, then in that folder `sudo pacman -U ./privaclean-*.pkg.tar.zst` | [Linux](docs/LINUX_SETUP.md#arch-linux--cachyos--manjaro-recommended-native-package) |
+| Debian, Ubuntu 22.04+, Mint | `PrivaClean_…_amd64.deb`, then `sudo apt install ./PrivaClean_*_amd64.deb` | [Linux](docs/LINUX_SETUP.md#debian--ubuntu-2204--linux-mint) |
+| Fedora, openSUSE | `PrivaClean-….x86_64.rpm`, then `sudo dnf install ./PrivaClean-*.x86_64.rpm` | [Linux](docs/LINUX_SETUP.md#fedora--opensuse) |
+| Any Linux | `PrivaClean_…_amd64.AppImage`, then `chmod +x` and run it | [Linux](docs/LINUX_SETUP.md#appimage-any-distro) |
+| Windows 10 / 11 | `PrivaClean_…_x64-setup.exe` (installer, no admin rights) or `PrivaClean-Portable-….exe` | [Windows](docs/WINDOWS_SETUP.md) |
 
-- **Debian, Ubuntu, Mint:** `.deb` — `sudo apt install ./PrivaClean_*_amd64.deb`
-- **Fedora, openSUSE:** `.rpm`
-- **Arch, CachyOS, Manjaro:** `.pkg.tar.zst` — `sudo pacman -U ./privaclean-*.pkg.tar.zst`
-- **Any Linux:** `.AppImage`
-- **Windows:** `PrivaClean_*_x64-setup.exe`, or the portable `.exe`
+Run the commands in a terminal opened in the folder you downloaded the file to. The guides cover
+optional extras (the GNOME Files right-click menu needs `nautilus-python`), where settings are kept,
+updating, SmartScreen on Windows and troubleshooting.
 
-The GNOME Files menu needs `nautilus-python` (`python-nautilus` on Arch).
+After installing, right-click a photo or document in Dolphin, GNOME Files or Windows Explorer and
+choose **Remove hidden info**, or open PrivaClean from the app menu and drop files on the window.
 
 ### Command line (Linux)
 
@@ -67,6 +72,9 @@ privaclean clean [--in-place] <files...>  write name.clean.ext copies (or replac
 Exit status: 0 all clean, 1 some files failed or kept data, 2 usage.
 
 ## Uninstall
+
+Full steps, including how to check nothing is left: [Linux](docs/LINUX_SETUP.md#uninstall),
+[Windows](docs/WINDOWS_SETUP.md#uninstall).
 
 Uninstalling removes the program only. Your files and the `.clean` copies PrivaClean wrote are ordinary files and stay where they are.
 
@@ -139,6 +147,13 @@ yeniden kontrol edilir; "hiçbir şey kalmadı" yalnızca bu kontrol boş çıka
 yeniden sıkıştırılmaz, görüntü aynı kalır.
 
 Desteklenenler: JPEG, PNG, WebP, PDF, Word, Excel, PowerPoint. Video ve HEIC 1.1'de gelecek.
+
+**Kurulum:** [Releases](https://github.com/TNFX1/PrivaClean/releases) sayfasından sistemine uyan
+dosyayı indir. Arch/CachyOS: `sudo pacman -U ./privaclean-*.pkg.tar.zst`; Ubuntu/Mint:
+`sudo apt install ./PrivaClean_*_amd64.deb`; Fedora: `sudo dnf install ./PrivaClean-*.x86_64.rpm`
+(komutları dosyanın indiği klasörde açtığın terminalde çalıştır). Windows'ta `…_x64-setup.exe`
+yönetici izni istemeden kurar; "Bilgisayarınız korundu" uyarısında **Ek bilgi → Yine de çalıştır**.
+Ayrıntılar: [Linux](docs/LINUX_SETUP.md), [Windows](docs/WINDOWS_SETUP.md).
 
 ## License
 
