@@ -30,7 +30,8 @@ fn detect_by_magic() {
     assert_eq!(detect(&ftyp(b"isom")), Format::Video);
     assert_eq!(detect(&ftyp(b"mp42")), Format::Video);
     assert_eq!(detect(&ftyp(b"qt  ")), Format::Video);
-    assert_eq!(detect(&[0x1A, 0x45, 0xDF, 0xA3, 0]), Format::Video);
+    assert_eq!(detect(&[0x1A, 0x45, 0xDF, 0xA3, 0]), Format::Webm);
+    assert_eq!(detect(&ftyp(b"avif")), Format::Avif);
     assert_eq!(detect(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1]), Format::Unknown);
     assert_eq!(detect(&[]), Format::Unknown);
 }
@@ -52,7 +53,8 @@ fn detect_office_by_content_types() {
 fn support_flags() {
     assert!(Format::Jpeg.is_supported());
     assert!(Format::Docx.is_supported());
-    assert!(!Format::Video.is_supported());
-    assert!(!Format::Heic.is_supported());
+    assert!(Format::Video.is_supported());
+    assert!(Format::Heic.is_supported());
+    assert!(!Format::Webm.is_supported());
     assert!(!Format::Unknown.is_supported());
 }

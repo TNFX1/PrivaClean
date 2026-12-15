@@ -48,7 +48,7 @@ window.I18N = {
     "retry.btn": "Try again",
     "errLong.locked": "PrivaClean doesn't open password-protected files. Remove the password, then try again.",
     "errLong.too_large": "Files over 512 MB are not checked.",
-    "errLong.unsupported": "Photos (JPEG, PNG, WebP), PDFs and Word, Excel and PowerPoint files are supported. Videos and HEIC photos are coming.",
+    "errLong.unsupported": "Photos (JPEG, PNG, WebP, HEIC, AVIF), videos (MP4, MOV), PDFs and Word, Excel and PowerPoint files are supported.",
     "errLong.malformed": "This file is damaged or not what its name says, so it was left alone.",
     "errLong.exists": "{name} is already there. Delete or rename it, or pick another place to save.",
     "errLong.io": "The file moved, or PrivaClean isn't allowed to read or write there.",
@@ -60,6 +60,7 @@ window.I18N = {
     "warn.tracked_changes": "Tracked changes, with who made them, stay in the document. Accept or reject them in Word first.",
     "warn.hidden_sheets": "This workbook has hidden sheets. Their content stays.",
     "warn.pdf_images": "Pictures inside this PDF may carry their own camera data. PrivaClean doesn't change them yet.",
+    "warn.video_gps_track": "This video has a GPS track recorded with the picture (action and 360 cameras). It stays: only a video editor that re-saves the video can drop it.",
 
     "cat.location": "Where",
     "cat.device": "Device",
@@ -163,7 +164,7 @@ window.I18N = {
     "retry.btn": "Tekrar dene",
     "errLong.locked": "PrivaClean şifreli dosyaları açmaz. Şifreyi kaldırıp tekrar dene.",
     "errLong.too_large": "512 MB'tan büyük dosyalara bakılmaz.",
-    "errLong.unsupported": "Fotoğraflar (JPEG, PNG, WebP), PDF'ler ve Word, Excel, PowerPoint dosyaları destekleniyor. Video ve HEIC fotoğraflar sırada.",
+    "errLong.unsupported": "Fotoğraflar (JPEG, PNG, WebP, HEIC, AVIF), videolar (MP4, MOV), PDF'ler ve Word, Excel, PowerPoint dosyaları destekleniyor.",
     "errLong.malformed": "Dosya bozuk ya da adının söylediği türde değil; dokunulmadı.",
     "errLong.exists": "{name} zaten var. Silip ya da adını değiştirip tekrar dene, veya başka bir yere kaydet.",
     "errLong.io": "Dosya taşınmış ya da PrivaClean'in orayı okuma veya yazma izni yok.",
@@ -175,6 +176,7 @@ window.I18N = {
     "warn.tracked_changes": "İzlenen değişiklikler, kimin yaptığıyla birlikte belgede kalır. Önce Word'de kabul et ya da reddet.",
     "warn.hidden_sheets": "Bu çalışma kitabında gizli sayfalar var. İçerikleri kalır.",
     "warn.pdf_images": "Bu PDF'in içindeki resimler kendi kamera bilgilerini taşıyabilir. PrivaClean onlara henüz dokunmuyor.",
+    "warn.video_gps_track": "Bu videoda görüntüyle birlikte kaydedilmiş bir GPS izi var (aksiyon ve 360 kameralar). O kalır: ancak videoyu yeniden kaydeden bir video düzenleyici silebilir.",
 
     "cat.location": "Nerede",
     "cat.device": "Cihaz",

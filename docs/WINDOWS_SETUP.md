@@ -10,7 +10,7 @@ Download `PrivaClean_<version>_x64-setup.exe` and run it.
 
 * Installs for your account only: **no administrator rights** needed.
 * Adds a Start-menu entry, an uninstaller, and **Remove hidden info** (Turkish: *Gizli bilgileri
-  temizle*) to the right-click menu of JPEG, PNG, WebP, PDF, Word, Excel and PowerPoint files and of
+  temizle*) to the right-click menu of JPEG, PNG, WebP, HEIC, AVIF, MP4, MOV, PDF, Word, Excel and PowerPoint files and of
   folders. It does not change which app opens those files.
 * The installer speaks English and Turkish.
 

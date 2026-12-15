@@ -36,14 +36,18 @@ Images are never re-encoded, so a cleaned photo looks exactly the same.
 | JPEG | EXIF (location, camera, serial numbers, times), XMP, IPTC, comments, maker notes, thumbnails | colour profile, orientation |
 | PNG | `eXIf`, `tEXt`, `iTXt`, `zTXt`, `tIME` | colour and size chunks |
 | WebP | EXIF, XMP | colour profile |
+| HEIC, HEIF, AVIF | EXIF (location, camera, times), XMP, Content Credentials | the picture, rotation |
+| MP4, MOV, 3GP | location, phone make and model, app, creation dates, title and comments, XMP | picture and sound |
 | PDF | author, creator, producer, title, subject, keywords, dates, XMP, older saved revisions | page content |
 | Word, Excel, PowerPoint | author, last editor, dates, revision, company, manager, template, editing time, custom properties; camera data in embedded pictures | the document itself |
 
 **Shown, but not changed yet:** comments and tracked changes in Office files (with their authors'
-names), hidden sheets, and pictures inside PDFs. PrivaClean warns about them on that file.
+names), hidden sheets, pictures inside PDFs, and GPS tracks recorded inside action-camera videos. PrivaClean
+warns about them on that file.
 
-**Not supported yet:** videos and HEIC photos (planned for 1.1). Password-protected files are
-reported as locked and left alone. Files over 512 MB are skipped.
+**Not supported yet:** WebM and MKV videos. Password-protected files are reported as locked and left
+alone. Files over 512 MB are skipped, except photos and videos in the HEIC/MP4 family: there only the
+metadata is rewritten in place, so a video of any size is fine and is never re-encoded.
 
 ## Install
 
@@ -146,7 +150,8 @@ Varsayılan olarak orijinalin yanına `foto.clean.jpg` gibi bir kopya yazılır.
 yeniden kontrol edilir; "hiçbir şey kalmadı" yalnızca bu kontrol boş çıkarsa gösterilir. Fotoğraflar
 yeniden sıkıştırılmaz, görüntü aynı kalır.
 
-Desteklenenler: JPEG, PNG, WebP, PDF, Word, Excel, PowerPoint. Video ve HEIC 1.1'de gelecek.
+Desteklenenler: JPEG, PNG, WebP, HEIC, AVIF, MP4, MOV, PDF, Word, Excel, PowerPoint. Videolar yeniden
+sıkıştırılmaz; boyutları ne olursa olsun yalnızca gizli bilgileri silinir.
 
 **Kurulum:** [Releases](https://github.com/TNFX1/PrivaClean/releases) sayfasından sistemine uyan
 dosyayı indir. Arch/CachyOS: `sudo pacman -U ./privaclean-*.pkg.tar.zst`; Ubuntu/Mint:

@@ -48,3 +48,10 @@ path = "fuzz_targets/office.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "bmff"
+path = "fuzz_targets/bmff.rs"
+test = false
+doc = false
+bench = false

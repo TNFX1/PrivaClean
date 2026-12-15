@@ -28,7 +28,7 @@ Opened right before sharing: a few files are dropped on the window (or sent from
 
 ## Capabilities and Constraints
 
-- Formats 1.0: JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX. Video and HEIC are listed as "not supported yet" (1.1).
+- Formats: JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX (1.0); HEIC/HEIF/AVIF and MP4/MOV/3GP (1.1, blanked in place, no size limit). WebM/MKV are listed as "not supported yet".
 - Categories shown: Location (coordinates + nearest town), Device, Time, People, Software, Other.
 - Default output: a copy beside the original named `name.clean.ext`; overwriting the original needs a confirmation.
 - Reported but not changed: Office comments, tracked changes and hidden sheets; images inside PDFs. Password-protected files are reported as locked.

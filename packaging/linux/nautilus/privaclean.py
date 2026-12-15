@@ -12,7 +12,7 @@ except ImportError:  # unit tests run without nautilus-python
 
 TURKISH = (locale.getlocale()[0] or "").startswith("tr")
 LABEL = "Gizli bilgileri temizle" if TURKISH else "Remove hidden info"
-EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".pdf", ".docx", ".xlsx", ".pptx"}
+EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".mp4", ".m4v", ".mov", ".3gp", ".pdf", ".docx", ".xlsx", ".pptx"}
 
 
 def supported(paths):

@@ -58,12 +58,15 @@ fn ftyp_file(dir: &Path, name: &str, brand: &[u8; 4]) -> PathBuf {
 }
 
 #[test]
-fn unsupported_video_and_heic() {
+fn webm_unsupported_iso_media_supported() {
     let dir = tempfile::tempdir().unwrap();
+    let w = dir.path().join("clip.webm");
+    std::fs::write(&w, [0x1A, 0x45, 0xDF, 0xA3, 0, 0, 0, 0]).unwrap();
+    assert!(matches!(scan(&w), Err(Error::Unsupported(Format::Webm))));
     let v = ftyp_file(dir.path(), "clip.mp4", b"isom");
     let h = ftyp_file(dir.path(), "IMG.HEIC", b"heic");
-    assert!(matches!(scan(&v), Err(Error::Unsupported(Format::Video))));
-    assert!(matches!(clean(&h, &default_dest(&h), false), Err(Error::Unsupported(Format::Heic))));
+    assert_eq!(scan(&v).unwrap().format, Format::Video);
+    assert_eq!(clean(&h, &default_dest(&h), false).unwrap().after.unwrap().fields, vec![]);
 }
 
 #[test]

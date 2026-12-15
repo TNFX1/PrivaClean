@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Service
 X-KDE-ServiceTypes=KonqPopupMenu/Plugin
-MimeType=image/jpeg;image/png;image/webp;application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;inode/directory;
+MimeType=image/jpeg;image/png;image/webp;image/heic;image/heif;image/avif;video/mp4;video/quicktime;video/3gpp;application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;inode/directory;
 Actions=clean;
 X-KDE-Priority=TopLevel
 

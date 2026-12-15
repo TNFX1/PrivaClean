@@ -13,10 +13,11 @@ pub fn detect(b: &[u8]) -> Format {
     } else if b.starts_with(b"%PDF-") {
         Format::Pdf
     } else if b.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
-        Format::Video // Matroska / WebM
+        Format::Webm
     } else if b.len() >= 12 && &b[4..8] == b"ftyp" {
         match &b[8..12] {
-            b"heic" | b"heix" | b"heim" | b"heis" | b"hevc" | b"hevx" | b"mif1" | b"msf1" | b"avif" => Format::Heic,
+            b"avif" | b"avis" => Format::Avif,
+            b"heic" | b"heix" | b"heim" | b"heis" | b"hevc" | b"hevx" | b"mif1" | b"msf1" | b"mif2" => Format::Heic,
             _ => Format::Video,
         }
     } else if b.starts_with(b"PK\x03\x04") {

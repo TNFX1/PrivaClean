@@ -50,12 +50,12 @@ test("every i18n key used in HTML and JS exists", () => {
 test("every error code from the app has a message", () => {
   const { en } = I18N();
   const rust = fs.readFileSync(path.join(ROOT, "src-tauri/src/files.rs"), "utf8");
-  const codes = new Set([...rust.matchAll(/=> "([a-z_]+)",?\r?\n/g)].map((m) => m[1]).filter((c) => !["jpeg", "png", "webp", "pdf", "docx", "xlsx", "pptx", "video", "heic", "unknown", "location", "device", "time", "people", "software", "other", "comments", "tracked_changes", "hidden_sheets", "pdf_images"].includes(c)));
+  const codes = new Set([...rust.matchAll(/=> "([a-z_]+)",?\r?\n/g)].map((m) => m[1]).filter((c) => !["jpeg", "png", "webp", "pdf", "docx", "xlsx", "pptx", "video", "heic", "avif", "webm", "unknown", "location", "device", "time", "people", "software", "other", "comments", "tracked_changes", "hidden_sheets", "pdf_images", "video_gps_track"].includes(c)));
   codes.add("no_folder");
   codes.add("busy");
   assert.ok(codes.size >= 7, [...codes].join());
   for (const c of codes) assert.ok(`err.${c}` in en, `err.${c}`);
-  for (const w of ["comments", "tracked_changes", "hidden_sheets", "pdf_images"]) assert.ok(`warn.${w}` in en, `warn.${w}`);
+  for (const w of ["comments", "tracked_changes", "hidden_sheets", "pdf_images", "video_gps_track"]) assert.ok(`warn.${w}` in en, `warn.${w}`);
 });
 
 test("every field key the core emits has a plain label in both languages", () => {

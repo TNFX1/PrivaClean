@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — 2026-12-15
+
+- **iPhone photos and videos**: HEIC, HEIF and AVIF photos and MP4, MOV and 3GP videos. PrivaClean shows and
+  removes where they were taken, the phone's make and model, the app, the dates, titles, comments and XMP.
+  Only the hidden data is overwritten in place, so the picture and sound are untouched and a video of any
+  size works without being re-encoded.
+- A video with a GPS track recorded inside the video itself (action and 360 cameras) gets a warning:
+  that track stays.
+- Right-click menus (Files, Dolphin, Windows Explorer) also offer these files.
+
 ## 1.0.2 — 2026-12-02
 
 - **Try again** button on a file that couldn't be checked or cleaned (password-protected, a file in the way, no permission): fix the cause, press it, and the file is checked again and can be cleaned. No more removing and re-adding it.

@@ -9,14 +9,19 @@ pub enum Format {
     Docx,
     Xlsx,
     Pptx,
+    /// MP4, MOV, 3GP and other ISO media videos
     Video,
+    /// HEIC / HEIF photos
     Heic,
+    Avif,
+    /// Matroska / WebM videos
+    Webm,
     Unknown,
 }
 
 impl Format {
     pub fn is_supported(self) -> bool {
-        !matches!(self, Format::Video | Format::Heic | Format::Unknown)
+        !matches!(self, Format::Webm | Format::Unknown)
     }
 }
 
@@ -51,6 +56,8 @@ pub enum Warning {
     TrackedChanges,
     HiddenSheets,
     PdfEmbeddedImages,
+    /// A GPS / motion track inside the video stream itself (action and 360 cameras)
+    VideoGpsTrack,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

@@ -105,6 +105,8 @@ fn format_name(f: Format) -> &'static str {
         Format::Pptx => "pptx",
         Format::Video => "video",
         Format::Heic => "heic",
+        Format::Avif => "avif",
+        Format::Webm => "webm",
         Format::Unknown => "unknown",
     }
 }
@@ -137,6 +139,7 @@ fn warning_names(s: &privaclean_core::Scan) -> Vec<&'static str> {
             TrackedChanges => "tracked_changes",
             HiddenSheets => "hidden_sheets",
             PdfEmbeddedImages => "pdf_images",
+            VideoGpsTrack => "video_gps_track",
         })
         .collect()
 }
@@ -313,12 +316,10 @@ mod tests {
     #[test]
     fn unsupported_scan_keeps_the_format_without_reading_the_file() {
         let d = tempfile::tempdir().unwrap();
-        let v = d.path().join("clip.mp4");
-        let mut mp4 = b"\0\0\0\x18ftypmp42".to_vec();
-        mp4.resize(200_000, 0);
-        fs::write(&v, mp4).unwrap();
+        let v = d.path().join("clip.webm");
+        fs::write(&v, [0x1A, 0x45, 0xDF, 0xA3, 0, 0, 0, 0]).unwrap();
         let s = scan_one(&v);
         assert_eq!(s.error, Some("unsupported"));
-        assert_eq!(s.format, "video");
+        assert_eq!(s.format, "webm");
     }
 }

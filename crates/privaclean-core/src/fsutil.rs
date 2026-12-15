@@ -37,6 +37,10 @@ impl AtomicFile {
         Ok(())
     }
 
+    pub fn file(&mut self) -> &mut File {
+        self.file.as_mut().expect("file open until commit")
+    }
+
     /// Moves the temp file to `dest`. Without `overwrite` an existing `dest` is never replaced,
     /// even if it appears between our check and the move.
     pub fn commit(mut self, dest: &Path, overwrite: bool) -> Result<()> {

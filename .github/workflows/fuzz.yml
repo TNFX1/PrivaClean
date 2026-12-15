@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [jpeg, png, webp, pdf, office]
+        target: [jpeg, png, webp, pdf, office, bmff]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

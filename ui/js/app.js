@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
 
   const CATS = ["location", "device", "time", "people", "software", "other"];
-  const FORMAT_NAMES = { jpeg: "JPEG", png: "PNG", webp: "WebP", pdf: "PDF", docx: "Word", xlsx: "Excel", pptx: "PowerPoint", video: "Video", heic: "HEIC" };
+  const FORMAT_NAMES = { jpeg: "JPEG", png: "PNG", webp: "WebP", pdf: "PDF", docx: "Word", xlsx: "Excel", pptx: "PowerPoint", video: "Video", heic: "HEIC", avif: "AVIF", webm: "WebM" };
 
   const state = {
     settings: { theme: "system", language: "auto", output: "beside" },

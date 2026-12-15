@@ -2,7 +2,7 @@
 //! and anything that cleans must rescan with nothing left.
 mod common;
 use common::*;
-use privaclean_core::{jpeg, office, pdf, png, webp, Format, Scan};
+use privaclean_core::{bmff, jpeg, office, pdf, png, webp, Format, Scan};
 
 type Pair = (fn(&[u8]) -> privaclean_core::Result<Scan>, fn(&[u8]) -> privaclean_core::Result<Vec<u8>>);
 
@@ -11,6 +11,10 @@ fn docx_scan(b: &[u8]) -> privaclean_core::Result<Scan> {
 }
 fn docx_clean(b: &[u8]) -> privaclean_core::Result<Vec<u8>> {
     office::clean(b, Format::Docx)
+}
+
+fn media(name: &str) -> Vec<u8> {
+    std::fs::read(format!("{}/tests/fixtures/media/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
 }
 
 pub fn fixtures() -> Vec<(&'static str, Vec<u8>, Pair)> {
@@ -37,6 +41,8 @@ pub fn fixtures() -> Vec<(&'static str, Vec<u8>, Pair)> {
             (pdf::scan, pdf::clean),
         ),
         ("office", docx, (docx_scan, docx_clean)),
+        ("heic", media("photo.heic"), (bmff::scan, bmff::clean)),
+        ("mov", media("clip.mov"), (bmff::scan, bmff::clean)),
     ]
 }
 

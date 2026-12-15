@@ -115,6 +115,7 @@ If KDE still shows the old menu entry for a moment, it disappears after the next
 * **Wayland-native.** The window's Wayland `app_id` is `com.privaclean.app`; the desktop file matches
   it, so Plasma shows the right icon in the task manager.
 * **Right-click menu:** *Remove hidden info* (Turkish: *Gizli bilgileri temizle*) on JPEG, PNG, WebP,
+  HEIC, AVIF, MP4, MOV,
   PDF, Word, Excel and PowerPoint files in Dolphin and GNOME Files, and on folders in Dolphin.
 * **One window:** opening more files while PrivaClean is running adds them to the window that is
   already open.
