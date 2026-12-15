@@ -163,7 +163,7 @@
       return [t("badge.clean"), "ok"];
     }
     const s = f.scan;
-    if (s.error) return [t(`err.${s.error}`), s.error === "unsupported" || s.error === "locked" ? "na" : "bad"];
+    if (s.error) return [t(`err.${s.error}`), s.error === "unsupported" || s.error === "locked" || s.error === "signed" ? "na" : "bad"];
     if (s.fields.length) return [t("badge.found", { n: s.fields.length }), "found"];
     if (s.warnings.length) return [t("badge.notes"), "warn"];
     return [t("badge.none"), "ok"];

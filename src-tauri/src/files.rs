@@ -86,6 +86,7 @@ fn is_hidden(p: &Path) -> bool {
 pub fn error_code(e: &Error) -> &'static str {
     match e {
         Error::Locked => "locked",
+        Error::Signed => "signed",
         Error::TooLarge => "too_large",
         Error::Unsupported(_) => "unsupported",
         Error::Malformed(_) => "malformed",
@@ -257,6 +258,7 @@ mod tests {
     #[test]
     fn error_codes() {
         assert_eq!(error_code(&Error::Locked), "locked");
+        assert_eq!(error_code(&Error::Signed), "signed");
         assert_eq!(error_code(&Error::TooLarge), "too_large");
         assert_eq!(error_code(&Error::Unsupported(Format::Video)), "unsupported");
         assert_eq!(error_code(&Error::Malformed("x".into())), "malformed");

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-12-16
+
+- **Signed PDFs are left alone.** Cleaning rewrites the file, which breaks a digital signature (e-Devlet
+  documents, signed contracts). PrivaClean still shows what such a PDF holds, but no longer cleans it.
+- The app, its menus and its store texts now say it handles videos too.
+
 ## 1.1.0 — 2026-12-15
 
 - **iPhone photos and videos**: HEIC, HEIF and AVIF photos and MP4, MOV and 3GP videos. PrivaClean shows and

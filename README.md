@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.svg" alt="PrivaClean logo" width="112">
   <h1>PrivaClean</h1>
-  <p><b>See what your photos and documents say about you, and remove it before you share them.</b></p>
+  <p><b>See what your photos, videos and documents say about you, and remove it before you share them.</b></p>
 </div>
 
 A phone photo can carry the exact place it was taken, the phone's model and serial number, and the
@@ -46,7 +46,7 @@ names), hidden sheets, pictures inside PDFs, and GPS tracks recorded inside acti
 warns about them on that file.
 
 **Not supported yet:** WebM and MKV videos. Password-protected files are reported as locked and left
-alone. Files over 512 MB are skipped, except photos and videos in the HEIC/MP4 family: there only the
+alone, and so are digitally signed PDFs, because cleaning would break the signature. Files over 512 MB are skipped, except photos and videos in the HEIC/MP4 family: there only the
 metadata is rewritten in place, so a video of any size is fine and is never re-encoded.
 
 ## Install
@@ -140,7 +140,7 @@ Town names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0), see
 
 ## Türkçe
 
-PrivaClean, fotoğraf ve belgelerinin senin hakkında ne söylediğini sade bir dille gösterir ve
+PrivaClean, fotoğraf, video ve belgelerinin senin hakkında ne söylediğini sade bir dille gösterir ve
 paylaşmadan önce siler: fotoğrafın çekildiği yer, hangi telefonla ve ne zaman çekildiği, bir
 belgeyi kimin yazdığı, hangi şirkette hazırlandığı. Her şey bilgisayarında olur; hesap yok, yükleme
 yok, internet kullanılmaz.
@@ -151,7 +151,8 @@ yeniden kontrol edilir; "hiçbir şey kalmadı" yalnızca bu kontrol boş çıka
 yeniden sıkıştırılmaz, görüntü aynı kalır.
 
 Desteklenenler: JPEG, PNG, WebP, HEIC, AVIF, MP4, MOV, PDF, Word, Excel, PowerPoint. Videolar yeniden
-sıkıştırılmaz; boyutları ne olursa olsun yalnızca gizli bilgileri silinir.
+sıkıştırılmaz; boyutları ne olursa olsun yalnızca gizli bilgileri silinir. E-imzalı PDF'lere
+dokunulmaz, çünkü temizlemek imzayı bozar.
 
 **Kurulum:** [Releases](https://github.com/TNFX1/PrivaClean/releases) sayfasından sistemine uyan
 dosyayı indir. Arch/CachyOS: `sudo pacman -U ./privaclean-*.pkg.tar.zst`; Ubuntu/Mint:

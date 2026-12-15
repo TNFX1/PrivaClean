@@ -212,3 +212,25 @@ fn xmp_flate_bomb_bounded() {
     let f = pdf::scan(&d).unwrap().fields;
     assert!(f.iter().any(|x| x.key == "xmp" && x.value == "present"), "{f:?}");
 }
+
+fn with_catalog_entry(key: &str, value: Object) -> Vec<u8> {
+    let mut doc = Document::load_mem(&build(personal_info(), false, false)).unwrap();
+    let root = doc.trailer.get(b"Root").and_then(Object::as_reference).unwrap();
+    doc.get_object_mut(root).and_then(Object::as_dict_mut).unwrap().set(key, value);
+    let mut d = Vec::new();
+    doc.save_to(&mut d).unwrap();
+    d
+}
+
+#[test]
+fn signed_pdf_is_left_alone() {
+    // a signature field whose value is a direct /Sig dictionary, as many signing tools write it
+    let sig = dictionary! { "Type" => "Sig", "Filter" => "Adobe.PPKLite", "ByteRange" => vec![0.into(), 10.into(), 20.into(), 30.into()], "Contents" => Object::string_literal(vec![0u8; 8]) };
+    let field = dictionary! { "FT" => "Sig", "T" => Object::string_literal("Signature1"), "V" => sig };
+    let d = with_catalog_entry("AcroForm", dictionary! { "Fields" => vec![Object::Dictionary(field)] }.into());
+    assert!(!pdf::scan(&d).unwrap().fields.is_empty(), "scanning still shows what is inside");
+    assert!(matches!(pdf::clean(&d), Err(Error::Signed)));
+    // certified / usage-rights documents carry /Perms in the catalog
+    let p = with_catalog_entry("Perms", dictionary! { "DocMDP" => dictionary! {} }.into());
+    assert!(matches!(pdf::clean(&p), Err(Error::Signed)));
+}

@@ -81,6 +81,8 @@ pub enum Error {
     Malformed(String),
     #[error("the file is password-protected")]
     Locked,
+    #[error("the file is digitally signed")]
+    Signed,
     #[error("the file is too large")]
     TooLarge,
     #[error("{0:?} files are not supported yet")]

@@ -17,8 +17,8 @@ window.I18N = {
     "session.cleaned": "Cleaned {name}",
 
     "check.title": "Check files",
-    "check.lead": "See what your photos and documents say about you, and remove it before you share them. Everything stays on this device.",
-    "drop.title": "Drop photos, PDFs or Office files here",
+    "check.lead": "See what your photos, videos and documents say about you, and remove it before you share them. Everything stays on this device.",
+    "drop.title": "Drop photos, videos, PDFs or Office files here",
     "drop.addFiles": "Add files",
     "drop.addFolder": "Add folder",
     "drop.checking": "Checking {n}…",
@@ -37,6 +37,7 @@ window.I18N = {
     "badge.notes": "See notes",
 
     "err.locked": "Password-protected",
+    "err.signed": "Digitally signed",
     "err.too_large": "Too large",
     "err.unsupported": "Not supported yet",
     "err.malformed": "Damaged file",
@@ -47,6 +48,7 @@ window.I18N = {
     "err.internal": "Something went wrong",
     "retry.btn": "Try again",
     "errLong.locked": "PrivaClean doesn't open password-protected files. Remove the password, then try again.",
+    "errLong.signed": "This PDF carries a digital signature. Cleaning it would break the signature, so PrivaClean leaves it as it is.",
     "errLong.too_large": "Files over 512 MB are not checked.",
     "errLong.unsupported": "Photos (JPEG, PNG, WebP, HEIC, AVIF), videos (MP4, MOV), PDFs and Word, Excel and PowerPoint files are supported.",
     "errLong.malformed": "This file is damaged or not what its name says, so it was left alone.",
@@ -133,8 +135,8 @@ window.I18N = {
     "session.cleaned": "{name} temizlendi",
 
     "check.title": "Dosyaları kontrol et",
-    "check.lead": "Fotoğraflarının ve belgelerinin senin hakkında ne söylediğini gör, paylaşmadan önce sil. Her şey bu cihazda kalır.",
-    "drop.title": "Fotoğraf, PDF veya Office dosyalarını buraya bırak",
+    "check.lead": "Fotoğraflarının, videolarının ve belgelerinin senin hakkında ne söylediğini gör, paylaşmadan önce sil. Her şey bu cihazda kalır.",
+    "drop.title": "Fotoğraf, video, PDF veya Office dosyalarını buraya bırak",
     "drop.addFiles": "Dosya ekle",
     "drop.addFolder": "Klasör ekle",
     "drop.checking": "{n} dosyaya bakılıyor…",
@@ -153,6 +155,7 @@ window.I18N = {
     "badge.notes": "Notlara bak",
 
     "err.locked": "Şifreli",
+    "err.signed": "E-imzalı",
     "err.too_large": "Çok büyük",
     "err.unsupported": "Henüz desteklenmiyor",
     "err.malformed": "Bozuk dosya",
@@ -163,6 +166,7 @@ window.I18N = {
     "err.internal": "Bir şeyler ters gitti",
     "retry.btn": "Tekrar dene",
     "errLong.locked": "PrivaClean şifreli dosyaları açmaz. Şifreyi kaldırıp tekrar dene.",
+    "errLong.signed": "Bu PDF'de e-imza var. Temizlemek imzayı bozar, bu yüzden PrivaClean dosyaya dokunmaz.",
     "errLong.too_large": "512 MB'tan büyük dosyalara bakılmaz.",
     "errLong.unsupported": "Fotoğraflar (JPEG, PNG, WebP, HEIC, AVIF), videolar (MP4, MOV), PDF'ler ve Word, Excel, PowerPoint dosyaları destekleniyor.",
     "errLong.malformed": "Dosya bozuk ya da adının söylediği türde değil; dokunulmadı.",

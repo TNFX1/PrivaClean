@@ -51,8 +51,8 @@
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "shortDescription": "Remove hidden data from photos and documents",
-    "longDescription": "PrivaClean shows what your photos, PDFs and Office files reveal about you (location, device, author) and removes it before you share them. Offline, no account.",
+    "shortDescription": "Remove hidden data from photos, videos and documents",
+    "longDescription": "PrivaClean shows what your photos, videos, PDFs and Office files reveal about you (location, device, author) and removes it before you share them. Offline, no account.",
     "copyright": "Copyright (c) TNFX1 and contributors",
     "license": "MIT",
     "publisher": "TNFX1",

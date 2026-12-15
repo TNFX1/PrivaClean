@@ -100,8 +100,27 @@ pub fn scan(bytes: &[u8]) -> Result<Scan> {
     Ok(s)
 }
 
+/// A signature value (`/ByteRange`) or signature permissions (`/Perms`, DocMDP or usage rights).
+/// Any rewrite of the file breaks them, so a signed PDF is never cleaned.
+fn has_signature(o: &Object, depth: u8) -> bool {
+    let dict = match o {
+        Object::Stream(st) => &st.dict,
+        Object::Dictionary(d) => d,
+        Object::Array(a) => return depth > 0 && a.iter().any(|x| has_signature(x, depth - 1)),
+        _ => return false,
+    };
+    dict.has(b"ByteRange") || dict.has(b"Perms") || (depth > 0 && dict.iter().any(|(_, v)| has_signature(v, depth - 1)))
+}
+
+pub fn is_signed(doc: &Document) -> bool {
+    doc.objects.values().any(|o| has_signature(o, 4))
+}
+
 pub fn clean(bytes: &[u8]) -> Result<Vec<u8>> {
     let mut doc = load(bytes)?;
+    if is_signed(&doc) {
+        return Err(Error::Signed);
+    }
     doc.trailer.remove(b"Info");
     // XMP can hang off the catalog, pages or images; PieceInfo is per-application private data
     for obj in doc.objects.values_mut() {
