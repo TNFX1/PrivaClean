@@ -2,6 +2,10 @@
   <img src="assets/logo.svg" alt="PrivaClean logo" width="112">
   <h1>PrivaClean</h1>
   <p><b>See what your photos, videos and documents say about you, and remove it before you share them.</b></p>
+  <p>
+    <a href="https://github.com/TNFX1/PrivaClean/releases"><img src="https://img.shields.io/github/v/release/TNFX1/PrivaClean?color=2f5bea&label=release" alt="Latest release"></a>
+    <a href="https://tnfx1.github.io/#clean"><img src="https://img.shields.io/badge/website-tnfx1.github.io-2f5bea" alt="Website"></a>
+  </p>
 </div>
 
 A phone photo can carry the exact place it was taken, the phone's model and serial number, and the
@@ -9,7 +13,7 @@ minute it was shot. A Word file or PDF can carry the author's name, the company,
 edited. PrivaClean shows that in plain words and removes it. Everything happens on your computer:
 no account, no upload, no network use.
 
-Part of the PrivaApps family with [PrivaBlock](https://github.com/TNFX1/PrivaBlock) and
+Part of the [PrivaApps](https://tnfx1.github.io) family with [PrivaBlock](https://github.com/TNFX1/PrivaBlock) and
 [PrivaVault](https://github.com/TNFX1/PrivaVault).
 
 | Check | After cleaning (dark theme) |
@@ -139,6 +143,8 @@ Town names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0), see
 (SIL OFL 1.1).
 
 ## Türkçe
+
+Türkçe tanıtım ve indirme sayfası: [tnfx1.github.io/tr.html](https://tnfx1.github.io/tr.html#clean)
 
 PrivaClean, fotoğraf, video ve belgelerinin senin hakkında ne söylediğini sade bir dille gösterir ve
 paylaşmadan önce siler: fotoğrafın çekildiği yer, hangi telefonla ve ne zaman çekildiği, bir
