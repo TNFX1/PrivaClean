@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 — 2026-12-19
 
 - After "A cleaned copy already exists", choosing another place to save (a folder, or over the originals)
   makes those files ready to clean again; before, the list had to be emptied and the files added again.
