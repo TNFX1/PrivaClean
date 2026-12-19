@@ -143,6 +143,13 @@
     await scanAll([f]);
   }
 
+  /** A file stopped by a cleaned copy already in its place can go again once the place to save changes. */
+  function unblock() {
+    const blocked = state.files.filter((f) => f.clean?.error === "exists");
+    for (const f of blocked) { f.clean = null; f.status = "ready"; }
+    if (blocked.length) showResult("", ""); // the "could not be cleaned" note no longer holds
+  }
+
   async function addPaths(paths) {
     if (!paths || !paths.length) return; // safe during a clean: the batch was copied when it started
     try { await addExpanded(await invoke("add_paths", { paths })); } catch (e) { showResult(t(`err.${errCode(e)}`), "bad"); }
@@ -411,7 +418,8 @@
     $("output").addEventListener("change", async (e) => {
       await saveSettings({ output: e.target.value });
       if (e.target.value === "folder" && !state.folder) await pickFolder();
-      renderSave();
+      unblock();
+      render();
     });
     $("pickFolder").addEventListener("click", pickFolder);
     $("themeToggle").addEventListener("click", async () => {
@@ -434,9 +442,9 @@
   async function pickFolder() {
     try {
       const p = await invoke("pick_output_folder");
-      if (p) state.folder = p;
+      if (p) { state.folder = p; unblock(); }
     } catch (e) { showResult(t(`err.${errCode(e)}`), "bad"); }
-    renderSave();
+    render();
   }
 
   async function init() {

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- After "A cleaned copy already exists", choosing another place to save (a folder, or over the originals)
+  makes those files ready to clean again; before, the list had to be emptied and the files added again.
+- Long names in "This session" end in "…" instead of scrolling the card sideways.
+
 ## 1.1.1 — 2026-12-16
 
 - **Signed PDFs are left alone.** Cleaning rewrites the file, which breaks a digital signature (e-Devlet
