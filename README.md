@@ -16,9 +16,9 @@ no account, no upload, no network use.
 Part of the [PrivaApps](https://tnfx1.github.io) family with [PrivaBlock](https://github.com/TNFX1/PrivaBlock) and
 [PrivaVault](https://github.com/TNFX1/PrivaVault).
 
-| Check | After cleaning (dark theme) |
-| --- | --- |
-| ![Check files, light theme](docs/screenshots/check-light-1.0.0.png) | ![A cleaned photo, dark theme](docs/screenshots/cleaned-dark-1.0.0.png) |
+<img src="docs/images/readme-clean.webp" width="100%" alt="PrivaClean removes hidden data from photos and videos: a checked photo showing its exact location, nearby town, phone make and model and the time it was taken">
+
+<img src="docs/images/readme-before-after.webp" width="100%" alt="The same photo before and after cleaning: before, the location, phone and time are listed; after, the check finds nothing left">
 
 ## What it does
 
@@ -151,6 +151,8 @@ paylaşmadan önce siler: fotoğrafın çekildiği yer, hangi telefonla ve ne za
 belgeyi kimin yazdığı, hangi şirkette hazırlandığı. Her şey bilgisayarında olur; hesap yok, yükleme
 yok, internet kullanılmaz.
 
+<img src="docs/images/readme-tr-clean.webp" width="100%" alt="PrivaClean fotoğraf ve videolardaki gizli bilgiyi siler: kontrol edilen bir fotoğrafın tam konumu, yakındaki şehir, telefon markası ve modeli ve çekildiği zaman">
+
 Dosyaları pencereye bırak ya da dosya yöneticisinde sağ tıklayıp **Gizli bilgileri temizle**'yi seç.
 Varsayılan olarak orijinalin yanına `foto.clean.jpg` gibi bir kopya yazılır. Temizlenen her dosya
 yeniden kontrol edilir; "hiçbir şey kalmadı" yalnızca bu kontrol boş çıkarsa gösterilir. Fotoğraflar
@@ -159,6 +161,8 @@ yeniden sıkıştırılmaz, görüntü aynı kalır.
 Desteklenenler: JPEG, PNG, WebP, HEIC, AVIF, MP4, MOV, PDF, Word, Excel, PowerPoint. Videolar yeniden
 sıkıştırılmaz; boyutları ne olursa olsun yalnızca gizli bilgileri silinir. E-imzalı PDF'lere
 dokunulmaz, çünkü temizlemek imzayı bozar.
+
+<img src="docs/images/readme-tr-before-after.webp" width="100%" alt="Aynı fotoğraf temizlikten önce ve sonra: önce konum, telefon ve zaman görünüyor; sonra kontrol hiçbir şey bulmuyor">
 
 **Kurulum:** [Releases](https://github.com/TNFX1/PrivaClean/releases) sayfasından sistemine uyan
 dosyayı indir. Arch/CachyOS: `sudo pacman -U ./privaclean-*.pkg.tar.zst`; Ubuntu/Mint:
